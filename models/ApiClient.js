@@ -10,9 +10,7 @@ const DEFAULT_API_BASE = isLocalHost
   : 'https://ferrocasa-reto2-api.onrender.com/api';
 
 export function getApiBaseUrl() {
-  const urlParam = new URLSearchParams(window.location.search).get('api');
-  if (urlParam) return urlParam.replace(/\/$/, '');
-  return localStorage.getItem('FERROCASA_API_URL') || DEFAULT_API_BASE;
+  return DEFAULT_API_BASE;
 }
 
 export class ApiError extends Error {
@@ -74,6 +72,7 @@ export async function apiRequest(endpoint, options = {}) {
     if (response.status === 401 && !endpoint.includes('/auth/login')) {
       localStorage.removeItem('ferrocasa_jwt_token');
       localStorage.removeItem('ferrocasa_user');
+      window.dispatchEvent(new CustomEvent('authUpdated'));
     }
 
     throw new ApiError(

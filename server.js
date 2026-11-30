@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 5500;
-const ROOT = __dirname;
+const ROOT = path.resolve(__dirname);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -19,11 +19,19 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  const cleanUrl = req.url.split('?')[0];
-  let filePath = path.join(ROOT, cleanUrl === '/' ? 'index.html' : cleanUrl);
+  let cleanUrl;
+  try {
+    cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch {
+    res.writeHead(400);
+    return res.end('Bad Request');
+  }
 
-  // Prevención de path traversal
-  if (!filePath.startsWith(ROOT)) {
+  const relativePath = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const filePath = path.resolve(ROOT, relativePath);
+
+  // Prevención estricta de path traversal con delimitador de directorio
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     return res.end('Forbidden');
   }

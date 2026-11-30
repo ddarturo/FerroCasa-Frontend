@@ -1,6 +1,6 @@
 import { ProductModel } from '../models/ProductModel.js';
 import { ProductCardView } from '../views/ProductCardView.js';
-import { LayoutView } from '../views/LayoutView.js';
+import { LayoutView, escapeHtml } from '../views/LayoutView.js';
 import { AppController } from './AppController.js';
 
 /**
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="col-12">
         <div class="alert alert-danger" role="alert">
           <i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>
-          ${err.message}
+          ${escapeHtml(err.message)}
         </div>
       </div>
     `;

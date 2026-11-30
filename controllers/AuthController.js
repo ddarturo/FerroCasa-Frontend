@@ -3,13 +3,37 @@ import { OrderModel } from '../models/OrderModel.js';
 import { AuthView } from '../views/AuthView.js';
 import { LayoutView } from '../views/LayoutView.js';
 
+const ALLOWED_REDIRECT_PAGES = new Set([
+  'index.html',
+  'catalogo.html',
+  'producto-detalle.html',
+  'carrito.html',
+  'checkout.html',
+  'confirmacion.html',
+  'admin.html',
+  'nosotros.html',
+  'contacto.html',
+]);
+
+function getSafeRedirectTarget(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^[a-zA-Z]+:/.test(trimmed) || trimmed.startsWith('//') || trimmed.includes('\\')) {
+    return null;
+  }
+  const [pagePart, queryPart] = trimmed.split('?');
+  const normalized = pagePart.replace(/^\.?\//, '');
+  if (!ALLOWED_REDIRECT_PAGES.has(normalized)) return null;
+  return queryPart ? `${normalized}?${queryPart}` : normalized;
+}
+
 /**
  * AuthController - Controla login.html (Login, Registro y Panel de Cuenta / Mis Pedidos)
  */
 document.addEventListener('DOMContentLoaded', async () => {
   const authFormsContainer = document.getElementById('authFormsContainer');
   const accountContainer = document.getElementById('accountDashboardContainer');
-  const redirectTarget = new URLSearchParams(window.location.search).get('redirect');
+  const redirectTarget = getSafeRedirectTarget(new URLSearchParams(window.location.search).get('redirect'));
 
   // Si ya está autenticado, mostrar dashboard de cuenta + Mis Pedidos desde BD
   if (AuthModel.isAuthenticated()) {
@@ -57,16 +81,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
   }
-
-  // Botones rápidos de prueba académica (demo admin / demo user)
-  document.getElementById('btnDemoAdmin')?.addEventListener('click', () => {
-    document.getElementById('loginIdentifier').value = 'admin@ferrocasa.com.ec';
-    document.getElementById('loginPassword').value = 'Admin123*';
-  });
-  document.getElementById('btnDemoUser')?.addEventListener('click', () => {
-    document.getElementById('loginIdentifier').value = 'carlos@ferrocasa.com.ec';
-    document.getElementById('loginPassword').value = 'User123*';
-  });
 
   loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();

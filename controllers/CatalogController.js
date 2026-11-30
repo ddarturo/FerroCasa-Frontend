@@ -1,7 +1,7 @@
 import { ProductModel } from '../models/ProductModel.js';
 import { ProductCardView } from '../views/ProductCardView.js';
 import { PaginationView } from '../views/PaginationView.js';
-import { LayoutView } from '../views/LayoutView.js';
+import { LayoutView, escapeHtml } from '../views/LayoutView.js';
 import { AppController } from './AppController.js';
 
 /**
@@ -36,7 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (catParam) {
-    const targetRadio = document.querySelector(`input[name="catFilter"][value="${catParam}"]`);
+    const targetRadio = Array.from(document.querySelectorAll('input[name="catFilter"]')).find(
+      (r) => r.value === catParam
+    );
     if (targetRadio) targetRadio.checked = true;
   }
 
@@ -112,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="col-12">
           <div class="alert alert-danger" role="alert">
             <i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>
-            ${err.message}
+            ${escapeHtml(err.message)}
           </div>
         </div>
       `;

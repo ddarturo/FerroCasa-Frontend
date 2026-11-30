@@ -38,6 +38,17 @@ export const ProductModel = {
     return res.data || [];
   },
 
+  async getAllFull(filters = {}) {
+    const first = await this.getPaginated({ page: 1, limit: 100, ...filters });
+    const all = [...first.data];
+    const totalPages = first.pagination?.totalPages || 1;
+    for (let p = 2; p <= totalPages; p++) {
+      const next = await this.getPaginated({ page: p, limit: 100, ...filters });
+      all.push(...next.data);
+    }
+    return all;
+  },
+
   async getById(id) {
     const res = await apiRequest(`/productos/${encodeURIComponent(id)}`);
     return res.data;

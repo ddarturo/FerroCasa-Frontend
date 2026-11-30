@@ -27,7 +27,9 @@ export const AdminView = {
     document.getElementById('statProducts').textContent = tables.productos?.length || 0;
     document.getElementById('statOrders').textContent = tables.pedidos?.length || 0;
     document.getElementById('statUsers').textContent = tables.usuarios?.length || 0;
-    const revenue = (tables.pedidos || []).reduce((s, p) => s + Number(p.total || 0), 0);
+    const revenue = (tables.pedidos || [])
+      .filter((p) => p.estado !== 'CANCELADO')
+      .reduce((s, p) => s + Number(p.total || 0), 0);
     document.getElementById('statRevenue').textContent = `$${revenue.toFixed(2)}`;
   },
 
@@ -72,7 +74,7 @@ export const AdminView = {
     if (!headEl || !bodyEl) return;
 
     if (tabName === 'pedidos') {
-      headEl.innerHTML = '<tr><th>N° Pedido</th><th>Cliente</th><th>Fecha</th><th>Pago / Entrega</th><th>Estado</th><th class="text-end">Total</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">N° Pedido</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Pago / Entrega</th><th scope="col">Estado</th><th scope="col" class="text-end">Total</th></tr>';
       const rows = tablesData.pedidos || [];
       bodyEl.innerHTML = rows.length
         ? rows
@@ -103,7 +105,7 @@ export const AdminView = {
     }
 
     if (tabName === 'usuarios') {
-      headEl.innerHTML = '<tr><th>ID</th><th>Username</th><th>Nombre</th><th>Correo</th><th>Roles</th><th>Estado</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">ID</th><th scope="col">Username</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col">Estado</th></tr>';
       bodyEl.innerHTML = (tablesData.usuarios || [])
         .map(
           (u) => `
@@ -121,7 +123,7 @@ export const AdminView = {
     }
 
     if (tabName === 'stockBodega') {
-      headEl.innerHTML = '<tr><th>Código</th><th>Producto</th><th>Bodega</th><th>Pasillo</th><th class="text-end">Existencia</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Bodega</th><th scope="col">Pasillo</th><th scope="col" class="text-end">Existencia</th></tr>';
       bodyEl.innerHTML = (tablesData.stockBodega || [])
         .map(
           (s) => `
@@ -138,7 +140,7 @@ export const AdminView = {
     }
 
     if (tabName === 'categorias') {
-      headEl.innerHTML = '<tr><th>Código</th><th>Nombre</th><th>Descripción</th><th>Estado</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Estado</th></tr>';
       bodyEl.innerHTML = (tablesData.categorias || [])
         .map(
           (c) => `
@@ -154,7 +156,7 @@ export const AdminView = {
     }
 
     if (tabName === 'marcas') {
-      headEl.innerHTML = '<tr><th>Código</th><th>Marca</th><th>Garantía (Meses)</th><th>Estado</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Marca</th><th scope="col">Garantía (Meses)</th><th scope="col">Estado</th></tr>';
       bodyEl.innerHTML = (tablesData.marcas || [])
         .map(
           (m) => `
@@ -170,7 +172,7 @@ export const AdminView = {
     }
 
     if (tabName === 'cupones') {
-      headEl.innerHTML = '<tr><th>Código</th><th>Descripción</th><th>Descuento</th><th>Estado</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col">Descuento</th><th scope="col">Estado</th></tr>';
       bodyEl.innerHTML = (tablesData.cupones || [])
         .map(
           (c) => `
@@ -186,7 +188,7 @@ export const AdminView = {
     }
 
     if (tabName === 'clientes') {
-      headEl.innerHTML = '<tr><th>Cédula / RUC</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Tipo</th></tr>';
+      headEl.innerHTML = '<tr><th scope="col">Cédula / RUC</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Tipo</th></tr>';
       bodyEl.innerHTML = (tablesData.clientes || [])
         .map(
           (c) => `

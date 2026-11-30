@@ -34,8 +34,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       tablesCache = await AdminModel.getAllTables();
       AdminView.renderStats(tablesCache);
 
-      // Obtener productos completos para edición
-      const fullProducts = await ProductModel.getAll({ onlyStock: false });
+      // Obtener catálogo completo sin límite fijo de 100 productos
+      const fullProducts = await ProductModel.getAllFull({ onlyStock: false });
       AdminView.renderProductsCrudTable(productsCrudBody, fullProducts, {
         onEdit: (codigo) => openEditModal(fullProducts.find((p) => p.codigo === codigo)),
         onDelete: (codigo) => handleDeleteProduct(codigo),

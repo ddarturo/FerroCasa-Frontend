@@ -98,16 +98,19 @@ document.addEventListener('DOMContentLoaded', () => {
     CheckoutView.setSubmitting(true);
 
     try {
+      const deliveryType = document.getElementById('deliveryType')?.value || 'DOMICILIO';
+      const shippingNotesVal = document.getElementById('shippingNotes')?.value.trim() || undefined;
       const orderPayload = {
         items: items.map((i) => ({
           productoId: i.id,
           cantidad: i.quantity,
         })),
-        tipoEntrega: 'DOMICILIO',
+        tipoEntrega: deliveryType,
         metodoPago: paymentMethodMap[rawPay] || 'TARJETA',
         cupon: coupon?.code || null,
         ciudad: document.getElementById('shippingCity')?.value || 'Quito, Pichincha',
         direccion: document.getElementById('shippingAddress')?.value.trim(),
+        notas: shippingNotesVal,
       };
 
       const createdOrder = await OrderModel.createOrder(orderPayload);

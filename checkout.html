@@ -64,6 +64,10 @@
   <!-- Contenido Principal -->
   <main id="main-content" class="py-5" tabindex="-1">
     <div class="container">
+      <div class="mb-4">
+        <span class="eyebrow">PAGO Y FACTURACIÓN ELECTRÓNICA</span>
+        <h1 class="h2 text-navy mb-0">Finalizar Compra y Facturación</h1>
+      </div>
 
       <!-- Pasos del Proceso (Heurística 1: Visibilidad del Estado) -->
       <div class="checkout-steps mb-5">
@@ -127,6 +131,14 @@
               </h2>
 
               <div class="row g-3">
+                <div class="col-md-6 form-group">
+                  <label for="deliveryType" class="form-label">Modalidad de Entrega <span class="required-mark" aria-hidden="true">*</span></label>
+                  <select class="form-select" id="deliveryType" required aria-required="true">
+                    <option value="DOMICILIO" selected>Envío a Domicilio / Obra</option>
+                    <option value="RETIRO_TIENDA">Retiro en Tienda (Gratis)</option>
+                  </select>
+                </div>
+
                 <div class="col-md-6 form-group">
                   <label for="shippingCity" class="form-label">Ciudad de Destino <span class="required-mark" aria-hidden="true">*</span></label>
                   <select class="form-select" id="shippingCity" required aria-required="true">
@@ -201,7 +213,7 @@
               </fieldset>
 
               <div class="form-check mt-3">
-                <input class="form-check-input" type="checkbox" id="acceptTerms" required aria-required="true">
+                <input class="form-check-input" type="checkbox" id="acceptTerms" required aria-required="true" aria-describedby="termsError">
                 <label class="form-check-label small" for="acceptTerms">
                   Acepto los términos de servicio, política de garantías y tratamiento de datos personales de FerroCasa.
                 </label>
