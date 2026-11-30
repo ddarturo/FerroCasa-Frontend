@@ -1,0 +1,64 @@
+name: Frontend CI & Deploy GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Frontend MVC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate JS modules syntax
+        run: |
+          for f in models/*.js views/*.js controllers/*.js; do
+            node --check "$f" || exit 1
+          done
+          echo "All MVC JS modules passed syntax check."
+
+      - name: Verify required pages exist
+        run: |
+          for f in index.html catalogo.html producto-detalle.html carrito.html checkout.html confirmacion.html login.html admin.html nosotros.html contacto.html; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

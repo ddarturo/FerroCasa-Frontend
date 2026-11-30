@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Centro de atención al cliente, soporte técnico, preguntas frecuentes y formulario de contacto en FerroCasa.">
+  <title>Contacto y Preguntas Frecuentes | FerroCasa</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-content">
+        <div>
+          <i class="bi bi-truck me-1" aria-hidden="true"></i>
+          <span><strong>Envío gratis</strong> en compras superiores a $50 en todo el país</span>
+        </div>
+        <div class="topbar-links">
+          <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.8rem; border-color:rgba(255,255,255,0.3);" data-bs-toggle="modal" data-bs-target="#locationModal" id="currentLocationBtn" aria-label="Cambiar ubicación de entrega">
+            <i class="bi bi-geo-alt-fill me-1" aria-hidden="true" style="color:var(--lime);"></i>
+            <span id="locationLabel">Quito, Pichincha</span>
+          </button>
+          <a href="tel:+593998765432"><i class="bi bi-telephone-fill" aria-hidden="true"></i> (02) 299-8800</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+      <div class="container gap-3">
+        <a class="brand" href="index.html" aria-label="FerroCasa, volver al inicio">
+          <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+          <span>Ferro<span>Casa</span></span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir menú de navegación">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <form class="search-form d-none d-lg-flex mx-auto" id="headerSearchForm" role="search">
+          <label for="headerSearchInput" class="visually-hidden">Buscar en el sitio</label>
+          <input type="search" id="headerSearchInput" placeholder="¿Qué necesitas consultar?" autocomplete="off">
+          <button type="submit" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </form>
+
+        <div class="collapse navbar-collapse flex-grow-0" id="navbarMain">
+          <ul class="navbar-nav align-items-lg-center gap-1">
+            <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
+            <li class="nav-item"><a class="nav-link" href="nosotros.html">Nosotros</a></li>
+            <li class="nav-item"><a class="nav-link active" href="contacto.html" aria-current="page">Contacto & FAQ</a></li>
+            <li class="nav-item ms-lg-2">
+              <a class="cart-nav-btn" href="carrito.html" aria-label="Ver carrito">
+                <i class="bi bi-cart3 fs-5" aria-hidden="true"></i>
+                <span class="d-none d-xl-inline">Carrito</span>
+                <span class="cart-badge" id="cartCount" aria-live="polite">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Miga de pan -->
+  <nav aria-label="Miga de pan" class="breadcrumb-wrapper">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Contacto & Preguntas Frecuentes</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Contenido Principal -->
+  <main id="main-content" class="py-5" tabindex="-1">
+    <div class="container">
+      
+      <!-- Encabezado -->
+      <div class="mb-5 text-center">
+        <span class="eyebrow">ESTAMOS PARA AYUDARTE</span>
+        <h1 class="display-6 fw-bold text-navy mb-2">Atención al Cliente y Soporte Técnico</h1>
+        <p class="text-muted lead mx-auto" style="max-width: 650px;">
+          ¿Tienes dudas sobre especificaciones de materiales, compras por volumen o el estado de tu despacho? Escríbenos o comunícate por nuestros canales directos.
+        </p>
+      </div>
+
+      <!-- Tarjetas de Canales de Contacto Rápido -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm p-4 text-center bg-white rounded-3">
+            <div class="mb-3">
+              <i class="bi bi-telephone-inbound-fill fs-1 text-coral" aria-hidden="true"></i>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-1">Central Telefónica</h2>
+            <p class="text-muted small mb-2">Lunes a Sábado de 08:00 a 18:30</p>
+            <a href="tel:+59322998800" class="fw-bold fs-5 text-decoration-none text-navy">(02) 299-8800</a>
+            <span class="d-block small text-muted mt-1">Línea gratuita: 1800-FERRO</span>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm p-4 text-center bg-white rounded-3">
+            <div class="mb-3">
+              <i class="bi bi-whatsapp fs-1 text-success" aria-hidden="true"></i>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-1">WhatsApp Asesoría</h2>
+            <p class="text-muted small mb-2">Respuesta en menos de 10 minutos</p>
+            <a href="https://whatsapp.com" target="_blank" rel="noopener noreferrer" class="fw-bold fs-5 text-decoration-none text-success">+593 99 876 5432</a>
+            <span class="d-block small text-muted mt-1">Cotizaciones y fotos de obra</span>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card h-100 border-0 shadow-sm p-4 text-center bg-white rounded-3">
+            <div class="mb-3">
+              <i class="bi bi-envelope-check-fill fs-1 text-navy" aria-hidden="true"></i>
+            </div>
+            <h2 class="h5 fw-bold text-navy mb-1">Correo Electrónico</h2>
+            <p class="text-muted small mb-2">Atención corporativa e institucional</p>
+            <a href="mailto:soporte@ferrocasa.com.ec" class="fw-bold fs-5 text-decoration-none text-navy">soporte@ferrocasa.com.ec</a>
+            <span class="d-block small text-muted mt-1">ventas@ferrocasa.com.ec</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario de Contacto & FAQ en Dos Columnas -->
+      <div class="row g-5">
+        
+        <!-- Formulario Accesible (WCAG 3.3.1 y 3.3.2) -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm p-4 p-md-5 bg-white rounded-3 h-100">
+            <span class="eyebrow">MENSAJE DIRECTO</span>
+            <h2 class="h4 text-navy fw-bold mb-3">Envíanos tu Consulta</h2>
+            <p class="text-muted small mb-4">Completa el formulario y un asesor técnico responderá a tu correo en el mismo día laboral.</p>
+
+            <form id="contactPageForm" novalidate aria-label="Formulario de contacto y soporte">
+              
+              <div class="form-group">
+                <label for="contactFullName" class="form-label">Nombre y Apellido <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="text" class="form-control" id="contactFullName" required aria-required="true" aria-describedby="contactFullNameError" placeholder="Ej. Mariana Solís">
+                <div id="contactFullNameError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Por favor, ingresa tu nombre completo (solo letras).</div>
+              </div>
+
+              <div class="form-group">
+                <label for="contactEmail" class="form-label">Correo Electrónico <span class="required-mark" aria-hidden="true">*</span></label>
+                <input type="email" class="form-control" id="contactEmail" required aria-required="true" aria-describedby="contactEmailError" placeholder="nombre@correo.com">
+                <div id="contactEmailError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa un correo electrónico con formato válido.</div>
+              </div>
+
+              <div class="form-group">
+                <label for="contactTopic" class="form-label">Motivo de tu Consulta <span class="required-mark" aria-hidden="true">*</span></label>
+                <select class="form-select" id="contactTopic" required aria-required="true">
+                  <option value="tecnica" selected>Asesoría Técnica de Materiales</option>
+                  <option value="cotizacion">Cotización por Volumen / Empresas</option>
+                  <option value="pedido">Estado o Seguimiento de Pedido</option>
+                  <option value="garantia">Garantías y Devoluciones</option>
+                  <option value="otro">Otra consulta</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="contactMessage" class="form-label">Mensaje o Detalle del Proyecto <span class="required-mark" aria-hidden="true">*</span></label>
+                <textarea class="form-control" id="contactMessage" rows="4" required aria-required="true" aria-describedby="contactMessageError" placeholder="Describe brevemente tus requerimientos o dudas..."></textarea>
+                <div id="contactMessageError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> El mensaje debe contener al menos 10 caracteres.</div>
+              </div>
+
+              <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-coral btn-lg" id="btnSubmitContact">
+                  <i class="bi bi-send-fill me-2" aria-hidden="true"></i> Enviar Mensaje
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- Preguntas Frecuentes (FAQ Accordion Accesible) -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm p-4 p-md-5 bg-white rounded-3 h-100">
+            <span class="eyebrow">RESOLUCIÓN INMEDIATA</span>
+            <h2 class="h4 text-navy fw-bold mb-3">Preguntas Frecuentes (FAQ)</h2>
+            <p class="text-muted small mb-4">Respuestas inmediatas a las consultas más habituales de nuestros clientes.</p>
+
+            <div class="accordion" id="faqAccordion">
+              
+              <!-- Pregunta 1 -->
+              <div class="accordion-item border-0 mb-3 rounded-2 shadow-sm">
+                <h3 class="accordion-header" id="headingOne">
+                  <button class="accordion-button collapsed fw-bold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                    ¿Cuánto tiempo tarda la entrega de mi pedido?
+                  </button>
+                </h3>
+                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body text-muted small">
+                    Para las ciudades de Quito y Guayaquil la entrega estándar se realiza en un plazo de <strong>24 horas laborables</strong>. Para el resto del país (Cuenca, Ambato, Manta, etc.) el tiempo estimado oscila entre 24 y 48 horas mediante nuestra red de transporte logístico seguro.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pregunta 2 -->
+              <div class="accordion-item border-0 mb-3 rounded-2 shadow-sm">
+                <h3 class="accordion-header" id="headingTwo">
+                  <button class="accordion-button collapsed fw-bold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                    ¿Cuáles son las condiciones para el Envío Gratis?
+                  </button>
+                </h3>
+                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body text-muted small">
+                    Todas las compras superiores a <strong>$50.00 USD</strong> aplican automáticamente a <strong>Envío Gratis</strong> en el carrito de compras. Para compras menores, se aplica una tarifa plana de logística de $5.00 a nivel nacional.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pregunta 3 -->
+              <div class="accordion-item border-0 mb-3 rounded-2 shadow-sm">
+                <h3 class="accordion-header" id="headingThree">
+                  <button class="accordion-button collapsed fw-bold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                    ¿Cómo funciona la garantía de las herramientas?
+                  </button>
+                </h3>
+                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body text-muted small">
+                    Todas nuestras herramientas eléctricas y manuales cuentan con <strong>garantía oficial directa de fábrica</strong> que va de 1 a 3 años según la marca (Stanley, DeWalt, Bosch, Truper). Solo debes presentar tu factura digital o número de pedido en cualquiera de nuestras tiendas.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pregunta 4 -->
+              <div class="accordion-item border-0 mb-3 rounded-2 shadow-sm">
+                <h3 class="accordion-header" id="headingFour">
+                  <button class="accordion-button collapsed fw-bold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                    ¿Puedo retirar mi compra en una tienda física?
+                  </button>
+                </h3>
+                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body text-muted small">
+                    ¡Sí, absolutamente! El retiro en tienda (Click & Collect) no tiene ningún costo. Al realizar tu pedido, puedes escoger la sucursal más cercana y retirar tus productos en menos de 2 horas tras la confirmación de la orden.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pregunta 5 -->
+              <div class="accordion-item border-0 mb-3 rounded-2 shadow-sm">
+                <h3 class="accordion-header" id="headingFive">
+                  <button class="accordion-button collapsed fw-bold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                    ¿Emiten factura autorizada por el SRI con RUC?
+                  </button>
+                </h3>
+                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body text-muted small">
+                    Sí, en el paso de checkout puedes ingresar tu número de cédula o RUC de empresa. Nuestro sistema genera automáticamente la factura electrónica autorizada por el SRI y te envía el XML y PDF a tu buzón de correo.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal de Ubicación -->
+  <div class="modal fade" id="locationModal" tabindex="-1" aria-labelledby="locationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h2 class="modal-title h5 mb-0" id="locationModalLabel">
+            <i class="bi bi-geo-alt-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>Selecciona tu Ciudad
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="list-group list-group-flush">
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Quito, Pichincha">
+              <strong>Quito, Pichincha</strong> - Entrega en 24h
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Guayaquil, Guayas">
+              <strong>Guayaquil, Guayas</strong> - Entrega en 24h
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Cuenca, Azuay">
+              <strong>Cuenca, Azuay</strong> - Entrega en 48h
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Universal -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <a class="brand text-white mb-3" href="index.html">
+            <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+            <span class="text-white">Ferro<span style="color:var(--coral);">Casa</span></span>
+          </a>
+          <p class="text-white-50 mb-3">Tu ferretería integral para cada etapa constructiva.</p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h2>Secciones</h2>
+          <ul class="footer-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalogo.html">Catálogo Completo</a></li>
+            <li><a href="nosotros.html">Quiénes Somos</a></li>
+            <li><a href="contacto.html">Contacto & FAQ</a></li>
+            <li><a href="carrito.html">Mi Carrito</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h2>Categorías</h2>
+          <ul class="footer-links">
+            <li><a href="catalogo.html?categoria=Herramientas">Herramientas</a></li>
+            <li><a href="catalogo.html?categoria=Construcción">Construcción</a></li>
+            <li><a href="catalogo.html?categoria=Pintura">Pintura</a></li>
+            <li><a href="catalogo.html?categoria=Jardín">Jardinería</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h2>Boletín de Ofertas</h2>
+          <form id="footerNewsletterForm" novalidate>
+            <label for="newsletterEmail" class="visually-hidden">Correo Electrónico</label>
+            <div class="input-group mb-2">
+              <input type="email" class="form-control" id="newsletterEmail" placeholder="tu.correo@ejemplo.com" required aria-describedby="newsletterError">
+              <button class="btn btn-coral" type="submit" aria-label="Suscribirse"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            </div>
+            <div id="newsletterError" class="text-danger small fw-bold" style="display:none;" role="alert">Ingresa un correo válido.</div>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2026 FerroCasa S.A. Todos los derechos reservados.</div>
+        <div>Accesibilidad Web WCAG 2.2 AA</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts MVC -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="controllers/AppController.js"></script>
+  <script type="module" src="controllers/ContactController.js"></script>
+</body>
+</html>
+

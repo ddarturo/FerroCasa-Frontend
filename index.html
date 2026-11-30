@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FerroCasa - Tu ferretería de confianza en Ecuador. Herramientas, construcción, pintura y jardinería con envíos a nivel nacional.">
+  <title>FerroCasa | Ferretería y Materiales de Construcción</title>
+  
+  <!-- Tipografía Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3.3 & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <!-- Hoja de Estilos Maestra -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <!-- WCAG 2.4.1 Enlace de salto accesible -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Barra Superior Accesible (Topbar) -->
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-content">
+        <div>
+          <i class="bi bi-truck me-1" aria-hidden="true"></i>
+          <span><strong>Envío gratis</strong> en compras superiores a $50 en todo el país</span>
+        </div>
+        <div class="topbar-links">
+          <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.8rem; border-color:rgba(255,255,255,0.3);" data-bs-toggle="modal" data-bs-target="#locationModal" id="currentLocationBtn" aria-label="Cambiar ubicación de entrega">
+            <i class="bi bi-geo-alt-fill me-1" aria-hidden="true" style="color:var(--lime);"></i>
+            <span id="locationLabel">Quito, Pichincha</span>
+          </button>
+          <a href="tel:+593998765432"><i class="bi bi-telephone-fill" aria-hidden="true"></i> (02) 299-8800</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabecera Principal & Navegación Multipágina -->
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+      <div class="container gap-3">
+        <!-- Logotipo -->
+        <a class="brand" href="index.html" aria-label="FerroCasa, volver al inicio">
+          <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+          <span>Ferro<span>Casa</span></span>
+        </a>
+
+        <!-- Botón Menú Móvil Accesible -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir menú de navegación">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Barra de búsqueda central -->
+        <form class="search-form d-none d-lg-flex mx-auto" id="headerSearchForm" role="search">
+          <label for="headerSearchInput" class="visually-hidden">Buscar herramientas, pinturas o materiales</label>
+          <input type="search" id="headerSearchInput" placeholder="¿Qué proyecto vas a construir hoy?" autocomplete="off">
+          <button type="submit" aria-label="Ejecutar búsqueda">
+            <i class="bi bi-search" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <!-- Enlaces de Navegación Independientes -->
+        <div class="collapse navbar-collapse flex-grow-0" id="navbarMain">
+          <ul class="navbar-nav align-items-lg-center gap-1">
+            <li class="nav-item">
+              <a class="nav-link active" href="index.html" aria-current="page">Inicio</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="catalogo.html">Catálogo</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="nosotros.html">Nosotros</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="contacto.html">Contacto & FAQ</a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="cart-nav-btn" href="carrito.html" aria-label="Ver carrito de compras">
+                <i class="bi bi-cart3 fs-5" aria-hidden="true"></i>
+                <span class="d-none d-xl-inline">Carrito</span>
+                <span class="cart-badge" id="cartCount" aria-live="polite">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main id="main-content" tabindex="-1">
+    
+    <!-- Hero Section con Alta Jerarquía Visual -->
+    <section class="py-5" style="background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 65%, #1f4f5c 100%); color:#ffffff; border-bottom: 6px solid var(--coral);" aria-labelledby="heroHeading">
+      <div class="container py-4">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="eyebrow" style="color:var(--lime);">MATERIALES & HERRAMIENTAS PROFESIONALES</span>
+            <h1 id="heroHeading" class="display-3 fw-bold text-white mb-3">
+              TU FERRETERÍA.<br><span style="color:var(--lime);">TODO PROYECTO.</span>
+            </h1>
+            <p class="lead text-white-50 mb-4" style="font-size:1.2rem;">
+              Encuentra más de 12,000 productos con stock garantizado, asesoría técnica experta y entrega rápida en 24 horas a pie de obra.
+            </p>
+            <div class="d-flex flex-wrap gap-3 mb-4">
+              <a href="catalogo.html" class="btn btn-coral btn-lg">
+                <i class="bi bi-grid-fill me-1" aria-hidden="true"></i> Explorar Catálogo Completo
+              </a>
+              <a href="contacto.html" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-chat-dots-fill me-1" aria-hidden="true"></i> Asesoría Técnica
+              </a>
+            </div>
+            <div class="row g-3 pt-3 border-top border-secondary">
+              <div class="col-4">
+                <strong class="d-block text-warning fs-3" style="font-family:var(--font-display);">+12,000</strong>
+                <span class="small text-white-50 text-uppercase fw-bold">Productos</span>
+              </div>
+              <div class="col-4">
+                <strong class="d-block text-warning fs-3" style="font-family:var(--font-display);">24 Horas</strong>
+                <span class="small text-white-50 text-uppercase fw-bold">Entrega Local</span>
+              </div>
+              <div class="col-4">
+                <strong class="d-block text-warning fs-3" style="font-family:var(--font-display);">4.8 / 5</strong>
+                <span class="small text-white-50 text-uppercase fw-bold">Opiniones Clientes</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 d-none d-lg-block text-center">
+            <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=700&q=80" alt="Herramientas profesionales de trabajo" class="img-fluid rounded shadow-lg" style="max-height: 400px; object-fit: cover; border: 4px solid rgba(255,255,255,0.15);">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Franja de Confianza y Servicios (Heurística 2: Correspondencia con el mundo real) -->
+    <section class="bg-white py-3 border-bottom shadow-sm" aria-label="Beneficios de comprar en FerroCasa">
+      <div class="container">
+        <div class="row g-3 text-center text-md-start">
+          <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-3 p-2">
+            <i class="bi bi-shield-check fs-1" style="color:var(--coral);" aria-hidden="true"></i>
+            <div>
+              <strong class="d-block text-navy">Garantía Directa de Fábrica</strong>
+              <small class="text-muted">Respaldamos cada una de nuestras marcas</small>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-3 p-2 border-start-md">
+            <i class="bi bi-shop fs-1" style="color:var(--coral);" aria-hidden="true"></i>
+            <div>
+              <strong class="d-block text-navy">Retiro en 8 Tiendas Físicas</strong>
+              <small class="text-muted">Sin costo de despacho en sucursales</small>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-3 p-2 border-start-md">
+            <i class="bi bi-credit-card-2-front fs-1" style="color:var(--coral);" aria-hidden="true"></i>
+            <div>
+              <strong class="d-block text-navy">Pagos Seguros y Flexibles</strong>
+              <small class="text-muted">Tarjetas, transferencia o contraentrega</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorías Principales con Affordance Claro -->
+    <section class="py-5" aria-labelledby="catHeading">
+      <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+          <div>
+            <span class="eyebrow">ORGANIZACIÓN POR ESPECIALIDAD</span>
+            <h2 id="catHeading">Explora por Categoría</h2>
+          </div>
+          <a href="catalogo.html" class="fw-bold" style="color:var(--coral);">Ver catálogo completo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-6 col-lg-3">
+            <a href="catalogo.html?categoria=Herramientas" class="d-block text-decoration-none rounded-3">
+              <div class="card h-100 border-0 shadow-sm text-white overflow-hidden" style="border-radius: var(--radius-md); min-height: 190px; background: linear-gradient(180deg, rgba(19,52,61,0.2) 0%, rgba(19,52,61,0.92) 100%), url('https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?auto=format&fit=crop&w=500&q=80') center/cover;">
+                <div class="card-body d-flex flex-column justify-content-end p-3">
+                  <div class="mb-2"><i class="bi bi-tools fs-2" style="color:var(--lime);" aria-hidden="true"></i></div>
+                  <h3 class="h4 text-white mb-0">Herramientas</h3>
+                  <small class="text-white-50">Manuales y eléctricas</small>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <a href="catalogo.html?categoria=Construcción" class="d-block text-decoration-none rounded-3">
+              <div class="card h-100 border-0 shadow-sm text-white overflow-hidden" style="border-radius: var(--radius-md); min-height: 190px; background: linear-gradient(180deg, rgba(19,52,61,0.2) 0%, rgba(19,52,61,0.92) 100%), url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=500&q=80') center/cover;">
+                <div class="card-body d-flex flex-column justify-content-end p-3">
+                  <div class="mb-2"><i class="bi bi-bricks fs-2" style="color:var(--lime);" aria-hidden="true"></i></div>
+                  <h3 class="h4 text-white mb-0">Construcción</h3>
+                  <small class="text-white-50">Cementos, arena y obra</small>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <a href="catalogo.html?categoria=Pintura" class="d-block text-decoration-none rounded-3">
+              <div class="card h-100 border-0 shadow-sm text-white overflow-hidden" style="border-radius: var(--radius-md); min-height: 190px; background: linear-gradient(180deg, rgba(19,52,61,0.2) 0%, rgba(19,52,61,0.92) 100%), url('https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=500&q=80') center/cover;">
+                <div class="card-body d-flex flex-column justify-content-end p-3">
+                  <div class="mb-2"><i class="bi bi-paint-bucket fs-2" style="color:var(--lime);" aria-hidden="true"></i></div>
+                  <h3 class="h4 text-white mb-0">Pintura</h3>
+                  <small class="text-white-50">Látex, esmaltes y brochas</small>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <a href="catalogo.html?categoria=Jardín" class="d-block text-decoration-none rounded-3">
+              <div class="card h-100 border-0 shadow-sm text-white overflow-hidden" style="border-radius: var(--radius-md); min-height: 190px; background: linear-gradient(180deg, rgba(19,52,61,0.2) 0%, rgba(19,52,61,0.92) 100%), url('https://images.unsplash.com/photo-1558904541-efa843a96f01?auto=format&fit=crop&w=500&q=80') center/cover;">
+                <div class="card-body d-flex flex-column justify-content-end p-3">
+                  <div class="mb-2"><i class="bi bi-flower1 fs-2" style="color:var(--lime);" aria-hidden="true"></i></div>
+                  <h3 class="h4 text-white mb-0">Jardinería</h3>
+                  <small class="text-white-50">Mangueras y podadoras</small>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Productos Destacados con Comportamiento Reactivo -->
+    <section class="py-5 bg-white border-top border-bottom" aria-labelledby="featuredHeading">
+      <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+          <div>
+            <span class="eyebrow">SELECCIÓN RECOMENDADA</span>
+            <h2 id="featuredHeading">Productos Más Populares</h2>
+          </div>
+          <a href="catalogo.html" class="fw-bold" style="color:var(--coral);">Ver todos (100) <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        <div class="row g-4" id="homeProductsGrid">
+          <!-- Renderizado dinámico desde js/data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner Promocional -->
+    <section class="py-5" style="background-color: #f0f5f4;" aria-label="Promoción especial">
+      <div class="container">
+        <div class="p-4 p-md-5 rounded shadow-sm text-white" style="background: linear-gradient(90deg, var(--navy) 0%, #1c4b57 100%); border-left: 8px solid var(--coral);">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+              <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase mb-2">Cupón Exclusivo de Apertura</span>
+              <h2 class="display-5 text-white fw-bold mb-2">Obtén 10% de Descuento en tu Primer Pedido</h2>
+              <p class="text-white-50 mb-0 fs-5">Usa el código promocional <strong class="text-white border border-light px-2 py-1 rounded">FERRO10</strong> al finalizar tu compra en el carrito.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+              <a href="catalogo.html" class="btn btn-coral btn-lg">
+                <i class="bi bi-bag-check-fill me-2" aria-hidden="true"></i> Comprar con Descuento
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Ubicación Accesible (WCAG 2.1.2 No Keyboard Trap) -->
+  <div class="modal fade" id="locationModal" tabindex="-1" aria-labelledby="locationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h2 class="modal-title h5 mb-0" id="locationModalLabel">
+            <i class="bi bi-geo-alt-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>Selecciona tu Ciudad de Entrega
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar modal de ubicación"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="list-group list-group-flush">
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Quito, Pichincha">
+              <strong>Quito, Pichincha</strong> - Entrega en 24h disponible
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Guayaquil, Guayas">
+              <strong>Guayaquil, Guayas</strong> - Entrega en 24h disponible
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Cuenca, Azuay">
+              <strong>Cuenca, Azuay</strong> - Entrega en 48h
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Ambato, Tungurahua">
+              <strong>Ambato, Tungurahua</strong> - Entrega en 24h
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie de Página Institucional (Universal) -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <a class="brand text-white mb-3" href="index.html">
+            <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+            <span class="text-white">Ferro<span style="color:var(--coral);">Casa</span></span>
+          </a>
+          <p class="text-white-50 mb-3">
+            Líderes en provisión de herramientas industriales, materiales de construcción y acabados para el hogar en todo el Ecuador.
+          </p>
+          <div class="d-flex gap-3 fs-5">
+            <a href="https://facebook.com" class="text-white" aria-label="Visitar FerroCasa en Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+            <a href="https://instagram.com" class="text-white" aria-label="Visitar FerroCasa en Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+            <a href="https://whatsapp.com" class="text-white" aria-label="Contactar por WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h2>Secciones</h2>
+          <ul class="footer-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalogo.html">Catálogo Completo</a></li>
+            <li><a href="nosotros.html">Quiénes Somos</a></li>
+            <li><a href="contacto.html">Contacto & Soporte</a></li>
+            <li><a href="carrito.html">Mi Carrito</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-lg-2">
+          <h2>Categorías</h2>
+          <ul class="footer-links">
+            <li><a href="catalogo.html?categoria=Herramientas">Herramientas</a></li>
+            <li><a href="catalogo.html?categoria=Construcción">Construcción</a></li>
+            <li><a href="catalogo.html?categoria=Pintura">Pintura</a></li>
+            <li><a href="catalogo.html?categoria=Jardín">Jardinería</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-4">
+          <h2>Boletín de Ofertas</h2>
+          <p class="text-white-50 small mb-3">Recibe promociones semanales y guías técnicas en tu correo.</p>
+          <form id="footerNewsletterForm" novalidate>
+            <div class="mb-2">
+              <label for="newsletterEmail" class="visually-hidden">Correo Electrónico</label>
+              <div class="input-group">
+                <input type="email" class="form-control" id="newsletterEmail" placeholder="tu.correo@ejemplo.com" required aria-describedby="newsletterError">
+                <button class="btn btn-coral" type="submit" aria-label="Suscribirse al boletín">
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div id="newsletterError" class="text-danger small mt-1 fw-bold" style="display:none;" role="alert">
+                Por favor, ingresa un correo electrónico válido.
+              </div>
+            </div>
+          </form>
+          <small class="text-white-50">Respetamos tu privacidad. Cero spam garantizado.</small>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 FerroCasa S.A. Todos los derechos reservados. RUC: 1792048592001</div>
+        <div>Cumplimiento de Accesibilidad Web Estándar WCAG 2.2 Nivel AA</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts MVC -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="controllers/AppController.js"></script>
+  <script type="module" src="controllers/HomeController.js"></script>
+</body>
+</html>
+

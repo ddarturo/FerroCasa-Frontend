@@ -1,0 +1,204 @@
+import { escapeHtml } from './LayoutView.js';
+
+/**
+ * AdminView - Renderizado de métricas, CRUD de productos y visor de todas las tablas
+ */
+export const AdminView = {
+  renderAccessDenied(mainEl) {
+    if (!mainEl) return;
+    mainEl.innerHTML = `
+      <div class="container py-5">
+        <div class="card border-0 shadow-sm p-5 text-center mx-auto" style="max-width: 580px; border-top: 6px solid #dc2626;">
+          <i class="bi bi-shield-exclamation fs-1 text-danger mb-3" aria-hidden="true"></i>
+          <h1 class="h3 text-navy">Acceso Restringido (403 Forbidden)</h1>
+          <p class="text-muted mb-4" role="alert">
+            Esta sección es exclusiva para usuarios con rol <strong>ADMIN</strong>. Inicia sesión con una cuenta administrativa para gestionar productos y tablas.
+          </p>
+          <div class="d-flex justify-content-center gap-3">
+            <a href="login.html?redirect=admin.html" class="btn btn-coral">Iniciar Sesión Admin</a>
+            <a href="index.html" class="btn btn-outline-navy">Volver al Inicio</a>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderStats(tables) {
+    document.getElementById('statProducts').textContent = tables.productos?.length || 0;
+    document.getElementById('statOrders').textContent = tables.pedidos?.length || 0;
+    document.getElementById('statUsers').textContent = tables.usuarios?.length || 0;
+    const revenue = (tables.pedidos || []).reduce((s, p) => s + Number(p.total || 0), 0);
+    document.getElementById('statRevenue').textContent = `$${revenue.toFixed(2)}`;
+  },
+
+  renderProductsCrudTable(tbody, productos, { onEdit, onDelete }) {
+    if (!tbody) return;
+    if (!productos || productos.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No hay productos registrados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = productos
+      .map(
+        (p) => `
+      <tr>
+        <td><code>${escapeHtml(p.codigo)}</code></td>
+        <td><img src="${escapeHtml(p.imagen)}" alt="" style="width:42px; height:42px; object-fit:cover; border-radius:6px;"></td>
+        <td><strong>${escapeHtml(p.nombre)}</strong></td>
+        <td>${escapeHtml(p.categoria)}</td>
+        <td class="text-end fw-bold">$${Number(p.precio).toFixed(2)}</td>
+        <td class="text-center"><span class="badge ${p.stock > 5 ? 'bg-success' : 'bg-warning text-dark'}">${p.stock}</span></td>
+        <td class="text-end text-nowrap">
+          <button type="button" class="btn btn-sm btn-outline-navy me-1 btn-edit-prod" data-id="${escapeHtml(p.codigo)}" aria-label="Editar ${escapeHtml(p.nombre)}">
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-danger btn-del-prod" data-id="${escapeHtml(p.codigo)}" aria-label="Eliminar ${escapeHtml(p.nombre)}">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </button>
+        </td>
+      </tr>`
+      )
+      .join('');
+
+    tbody.querySelectorAll('.btn-edit-prod').forEach((btn) =>
+      btn.addEventListener('click', () => onEdit(btn.getAttribute('data-id')))
+    );
+    tbody.querySelectorAll('.btn-del-prod').forEach((btn) =>
+      btn.addEventListener('click', () => onDelete(btn.getAttribute('data-id')))
+    );
+  },
+
+  renderDatabaseTable(headEl, bodyEl, tabName, tablesData, { onOrderStatusChange }) {
+    if (!headEl || !bodyEl) return;
+
+    if (tabName === 'pedidos') {
+      headEl.innerHTML = '<tr><th>N° Pedido</th><th>Cliente</th><th>Fecha</th><th>Pago / Entrega</th><th>Estado</th><th class="text-end">Total</th></tr>';
+      const rows = tablesData.pedidos || [];
+      bodyEl.innerHTML = rows.length
+        ? rows
+            .map(
+              (o) => `
+          <tr>
+            <td><strong>${escapeHtml(o.codigo)}</strong></td>
+            <td>${escapeHtml(o.cliente)}</td>
+            <td>${new Date(o.fecha).toLocaleString('es-EC')}</td>
+            <td><small>${escapeHtml(o.metodoPago)} · ${escapeHtml(o.entrega)}</small></td>
+            <td>
+              <select class="form-select form-select-sm order-status-select" data-id="${o.numero}" aria-label="Cambiar estado de pedido ${escapeHtml(o.codigo)}">
+                ${['PENDIENTE', 'PAGADO', 'EN_PREPARACION', 'ENVIADO', 'ENTREGADO', 'CANCELADO']
+                  .map((st) => `<option value="${st}" ${o.estado === st ? 'selected' : ''}>${st}</option>`)
+                  .join('')}
+              </select>
+            </td>
+            <td class="text-end fw-bold text-navy">$${Number(o.total).toFixed(2)}</td>
+          </tr>`
+            )
+            .join('')
+        : '<tr><td colspan="6" class="text-center text-muted py-3">Sin pedidos registrados.</td></tr>';
+
+      bodyEl.querySelectorAll('.order-status-select').forEach((sel) =>
+        sel.addEventListener('change', () => onOrderStatusChange(sel.getAttribute('data-id'), sel.value))
+      );
+      return;
+    }
+
+    if (tabName === 'usuarios') {
+      headEl.innerHTML = '<tr><th>ID</th><th>Username</th><th>Nombre</th><th>Correo</th><th>Roles</th><th>Estado</th></tr>';
+      bodyEl.innerHTML = (tablesData.usuarios || [])
+        .map(
+          (u) => `
+        <tr>
+          <td>${u.id}</td>
+          <td><strong>${escapeHtml(u.username)}</strong></td>
+          <td>${escapeHtml(u.nombre)}</td>
+          <td>${escapeHtml(u.correo)}</td>
+          <td>${(u.roles || []).map((r) => `<span class="badge ${r === 'ADMIN' ? 'badge-role-admin' : 'badge-role-user'} me-1">${escapeHtml(r)}</span>`).join('')}</td>
+          <td><span class="badge bg-success">${escapeHtml(u.estado)}</span></td>
+        </tr>`
+        )
+        .join('');
+      return;
+    }
+
+    if (tabName === 'stockBodega') {
+      headEl.innerHTML = '<tr><th>Código</th><th>Producto</th><th>Bodega</th><th>Pasillo</th><th class="text-end">Existencia</th></tr>';
+      bodyEl.innerHTML = (tablesData.stockBodega || [])
+        .map(
+          (s) => `
+        <tr>
+          <td><code>${escapeHtml(s.productoCodigo)}</code></td>
+          <td>${escapeHtml(s.productoNombre)}</td>
+          <td>${escapeHtml(s.bodega)}</td>
+          <td>${escapeHtml(s.pasillo || 'General')}</td>
+          <td class="text-end fw-bold">${s.existencia}</td>
+        </tr>`
+        )
+        .join('');
+      return;
+    }
+
+    if (tabName === 'categorias') {
+      headEl.innerHTML = '<tr><th>Código</th><th>Nombre</th><th>Descripción</th><th>Estado</th></tr>';
+      bodyEl.innerHTML = (tablesData.categorias || [])
+        .map(
+          (c) => `
+        <tr>
+          <td><code>${escapeHtml(c.cat_codigo)}</code></td>
+          <td><strong>${escapeHtml(c.cat_nombre)}</strong></td>
+          <td>${escapeHtml(c.cat_descripcion)}</td>
+          <td><span class="badge bg-success">${escapeHtml(c.cat_estado)}</span></td>
+        </tr>`
+        )
+        .join('');
+      return;
+    }
+
+    if (tabName === 'marcas') {
+      headEl.innerHTML = '<tr><th>Código</th><th>Marca</th><th>Garantía (Meses)</th><th>Estado</th></tr>';
+      bodyEl.innerHTML = (tablesData.marcas || [])
+        .map(
+          (m) => `
+        <tr>
+          <td><code>${escapeHtml(m.mar_codigo)}</code></td>
+          <td><strong>${escapeHtml(m.mar_nombre)}</strong></td>
+          <td>${m.mar_garantia_meses} meses</td>
+          <td><span class="badge bg-success">${escapeHtml(m.mar_estado)}</span></td>
+        </tr>`
+        )
+        .join('');
+      return;
+    }
+
+    if (tabName === 'cupones') {
+      headEl.innerHTML = '<tr><th>Código</th><th>Descripción</th><th>Descuento</th><th>Estado</th></tr>';
+      bodyEl.innerHTML = (tablesData.cupones || [])
+        .map(
+          (c) => `
+        <tr>
+          <td><code>${escapeHtml(c.codigo)}</code></td>
+          <td>${escapeHtml(c.descripcion)}</td>
+          <td class="fw-bold">${c.porcentaje}%</td>
+          <td><span class="badge bg-success">${escapeHtml(c.estado)}</span></td>
+        </tr>`
+        )
+        .join('');
+      return;
+    }
+
+    if (tabName === 'clientes') {
+      headEl.innerHTML = '<tr><th>Cédula / RUC</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Tipo</th></tr>';
+      bodyEl.innerHTML = (tablesData.clientes || [])
+        .map(
+          (c) => `
+        <tr>
+          <td><code>${escapeHtml(c.cli_ci_ruc)}</code></td>
+          <td><strong>${escapeHtml(c.cli_nombre)}</strong></td>
+          <td>${escapeHtml(c.cli_correo)}</td>
+          <td>${escapeHtml(c.cli_telefono)}</td>
+          <td><span class="badge bg-secondary">${escapeHtml(c.cli_tipo_cliente)}</span></td>
+        </tr>`
+        )
+        .join('');
+    }
+  },
+};

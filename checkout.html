@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pasarela de pago segura y facturación accesible para finalizar tu compra en FerroCasa.">
+  <title>Finalizar Compra y Pago Seguro | FerroCasa</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-content">
+        <div>
+          <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>
+          <span><strong>Ambiente Seguro:</strong> Transacción protegida por cifrado SSL de 256 bits</span>
+        </div>
+        <div class="topbar-links">
+          <a href="tel:+593998765432"><i class="bi bi-telephone-fill" aria-hidden="true"></i> Asistencia en compra: (02) 299-8800</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Simplificado para Checkout (Heurística 8: Minimizar Distracciones) -->
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación checkout">
+      <div class="container d-flex justify-content-between align-items-center">
+        <a class="brand" href="index.html" aria-label="FerroCasa, volver al inicio">
+          <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+          <span>Ferro<span>Casa</span></span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-lock-fill text-success fs-5" aria-hidden="true"></i>
+          <span class="small fw-bold text-muted">Pago 100% Protegido</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Miga de pan -->
+  <nav aria-label="Miga de pan" class="breadcrumb-wrapper">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="carrito.html">Carrito</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Finalizar Compra</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Contenido Principal -->
+  <main id="main-content" class="py-5" tabindex="-1">
+    <div class="container">
+
+      <!-- Pasos del Proceso (Heurística 1: Visibilidad del Estado) -->
+      <div class="checkout-steps mb-5">
+        <div class="step-item completed">
+          <div class="step-circle"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+          <span class="step-label">Carrito</span>
+        </div>
+        <div class="step-item active">
+          <div class="step-circle" aria-current="step">2</div>
+          <span class="step-label">Datos & Facturación</span>
+        </div>
+        <div class="step-item">
+          <div class="step-circle">3</div>
+          <span class="step-label">Confirmación</span>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        
+        <!-- Formulario Accesible de Checkout -->
+        <div class="col-lg-7">
+          <form id="checkoutForm" novalidate aria-label="Formulario de despacho y facturación">
+            
+            <!-- Bloque 1: Datos de Facturación -->
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3 mb-4">
+              <h2 class="h5 pb-2 border-bottom text-navy mb-3">
+                <i class="bi bi-person-lines-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>1. Datos Personales y de Facturación
+              </h2>
+
+              <div class="row g-3">
+                <div class="col-md-6 form-group">
+                  <label for="custName" class="form-label">Nombres y Apellidos <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="text" class="form-control" id="custName" required aria-required="true" aria-describedby="custNameError" autocomplete="name" placeholder="Ej. Carlos Mendoza">
+                  <div id="custNameError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa un nombre válido (solo letras).</div>
+                </div>
+
+                <div class="col-md-6 form-group">
+                  <label for="custId" class="form-label">Cédula o RUC <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="text" class="form-control" id="custId" required aria-required="true" aria-describedby="custIdError" placeholder="10 o 13 dígitos">
+                  <div id="custIdError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa una cédula (10 dígitos) o RUC válido.</div>
+                </div>
+
+                <div class="col-md-6 form-group">
+                  <label for="custEmail" class="form-label">Correo Electrónico <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="email" class="form-control" id="custEmail" required aria-required="true" aria-describedby="custEmailError" autocomplete="email" placeholder="correo@ejemplo.com">
+                  <div id="custEmailError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa un correo electrónico con formato válido.</div>
+                </div>
+
+                <div class="col-md-6 form-group">
+                  <label for="custPhone" class="form-label">Teléfono Celular <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="tel" class="form-control" id="custPhone" required aria-required="true" aria-describedby="custPhoneError" autocomplete="tel" placeholder="0991234567">
+                  <div id="custPhoneError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa un número celular válido (10 dígitos).</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloque 2: Dirección de Despacho -->
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3 mb-4">
+              <h2 class="h5 pb-2 border-bottom text-navy mb-3">
+                <i class="bi bi-geo-alt-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>2. Dirección de Entrega
+              </h2>
+
+              <div class="row g-3">
+                <div class="col-md-6 form-group">
+                  <label for="shippingCity" class="form-label">Ciudad de Destino <span class="required-mark" aria-hidden="true">*</span></label>
+                  <select class="form-select" id="shippingCity" required aria-required="true">
+                    <option value="Quito" selected>Quito (Pichincha)</option>
+                    <option value="Guayaquil">Guayaquil (Guayas)</option>
+                    <option value="Cuenca">Cuenca (Azuay)</option>
+                    <option value="Ambato">Ambato (Tungurahua)</option>
+                    <option value="Santo Domingo">Santo Domingo</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 form-group">
+                  <label for="shippingAddress" class="form-label">Calle Principal y Número <span class="required-mark" aria-hidden="true">*</span></label>
+                  <input type="text" class="form-control" id="shippingAddress" required aria-required="true" aria-describedby="shippingAddressError" placeholder="Av. Amazonas N24-196">
+                  <div id="shippingAddressError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa tu dirección de entrega.</div>
+                </div>
+
+                <div class="col-12 form-group">
+                  <label for="shippingNotes" class="form-label">Referencia u Horario de Recepción en Obra</label>
+                  <input type="text" class="form-control" id="shippingNotes" placeholder="Frente al parque, casa blanca de dos pisos, portón negro">
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloque 3: Método de Pago (Affordance Claro) -->
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3 mb-4">
+              <h2 class="h5 pb-2 border-bottom text-navy mb-3">
+                <i class="bi bi-credit-card-2-front-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>3. Método de Pago
+              </h2>
+
+              <fieldset class="border-0 p-0 d-flex flex-column gap-3 mb-3">
+                <legend class="visually-hidden">Selecciona un método de pago</legend>
+                <div class="form-check p-3 border rounded-3 bg-light">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="payCard" value="card" checked>
+                  <label class="form-check-label fw-bold d-flex justify-content-between align-items-center w-100" for="payCard">
+                    <span>Tarjeta de Crédito / Débito (Visa / Mastercard)</span>
+                    <i class="bi bi-credit-card fs-4 text-navy" aria-hidden="true"></i>
+                  </label>
+                  <div class="mt-3 p-3 bg-white rounded border" id="cardDetailsBlock">
+                    <div class="row g-2">
+                      <div class="col-12">
+                        <label for="cardNumber" class="small fw-bold">Número de Tarjeta</label>
+                        <input type="text" class="form-control form-control-sm" id="cardNumber" placeholder="4500 0000 0000 0000" maxlength="19">
+                      </div>
+                      <div class="col-6">
+                        <label for="cardExp" class="small fw-bold">Vencimiento (MM/AA)</label>
+                        <input type="text" class="form-control form-control-sm" id="cardExp" placeholder="12/28" maxlength="5">
+                      </div>
+                      <div class="col-6">
+                        <label for="cardCvv" class="small fw-bold">CVV (3 dígitos)</label>
+                        <input type="password" class="form-control form-control-sm" id="cardCvv" placeholder="123" maxlength="4">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-check p-3 border rounded-3">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="payTransfer" value="transfer">
+                  <label class="form-check-label fw-bold d-flex justify-content-between align-items-center w-100" for="payTransfer">
+                    <span>Transferencia Bancaria Directa (Pichincha / Guayaquil / Produbanco)</span>
+                    <i class="bi bi-bank fs-4 text-navy" aria-hidden="true"></i>
+                  </label>
+                </div>
+
+                <div class="form-check p-3 border rounded-3">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="payCash" value="cash">
+                  <label class="form-check-label fw-bold d-flex justify-content-between align-items-center w-100" for="payCash">
+                    <span>Pago Contraentrega en Efectivo</span>
+                    <i class="bi bi-cash-stack fs-4 text-navy" aria-hidden="true"></i>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" id="acceptTerms" required aria-required="true">
+                <label class="form-check-label small" for="acceptTerms">
+                  Acepto los términos de servicio, política de garantías y tratamiento de datos personales de FerroCasa.
+                </label>
+                <div id="termsError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Debes aceptar los términos para continuar.</div>
+              </div>
+
+            </div>
+
+            <!-- Alerta de error de API -->
+            <div id="checkoutApiAlert" class="alert alert-danger mb-3" role="alert" tabindex="-1" style="display:none;"></div>
+
+            <!-- Botón Submit -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-coral btn-lg" id="btnSubmitOrder">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i> Confirmar Pedido y Procesar Pago
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Columna Resumen Sticky -->
+        <div class="col-lg-5">
+          <div class="order-summary-card sticky-top" style="top: 100px;">
+            <h2 class="h5 pb-2 border-bottom text-navy mb-3">Detalle de tu Compra</h2>
+            
+            <div id="checkoutItemsList" class="mb-3" style="max-height: 280px; overflow-y: auto;">
+              <!-- Se inyecta con JavaScript -->
+            </div>
+
+            <div class="border-top pt-2">
+              <div class="summary-row">
+                <span>Subtotal:</span>
+                <strong id="chkSubtotal">$0.00</strong>
+              </div>
+              <div class="summary-row text-success" id="chkDiscountRow" style="display:none;">
+                <span>Descuento aplicado:</span>
+                <strong id="chkDiscount">-$0.00</strong>
+              </div>
+              <div class="summary-row">
+                <span>IVA (15%):</span>
+                <strong id="chkIva">$0.00</strong>
+              </div>
+              <div class="summary-row">
+                <span>Costo de Envío:</span>
+                <strong id="chkShipping">$0.00</strong>
+              </div>
+              <div class="summary-row total-row">
+                <span>Total a Pagar:</span>
+                <span id="chkTotal" style="color:var(--coral);">$0.00</span>
+              </div>
+            </div>
+
+            <div class="alert alert-light border mt-3 mb-0 small">
+              <i class="bi bi-info-circle-fill text-navy me-1"></i> Emitimos factura electrónica autorizada por el SRI enviada directamente a tu correo.
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer Simplificado -->
+  <footer class="site-footer mt-5 py-4">
+    <div class="container text-center text-white-50 small">
+      <div>FerroCasa S.A. | Pasarela de Pago Segura para el Comercio Electrónico</div>
+      <div>WCAG 2.2 Nivel AA · Plataforma accesible e interoperable</div>
+    </div>
+  </footer>
+
+  <!-- Scripts MVC -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="controllers/AppController.js"></script>
+  <script type="module" src="controllers/CheckoutController.js"></script>
+</body>
+</html>
+

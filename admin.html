@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Panel de Administración FerroCasa S.A. - Gestión CRUD de productos y auditoría de tablas PostgreSQL.">
+  <title>Panel Administrador | FerroCasa</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-content">
+        <div>
+          <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>
+          <span>Área Administrativa Protegida · Control de Acceso por Roles (RBAC)</span>
+        </div>
+        <div class="topbar-links">
+          <a href="catalogo.html"><i class="bi bi-shop me-1" aria-hidden="true"></i> Ver Tienda Pública</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+      <div class="container gap-3">
+        <a class="brand" href="index.html" aria-label="FerroCasa, volver al inicio">
+          <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+          <span>Ferro<span>Casa</span></span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir menú de navegación">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse flex-grow-0 ms-auto" id="navbarMain">
+          <ul class="navbar-nav align-items-lg-center gap-1">
+            <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
+            <li class="nav-item"><a class="nav-link" href="nosotros.html">Nosotros</a></li>
+            <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto & FAQ</a></li>
+            <li class="nav-item ms-lg-2">
+              <a class="cart-nav-btn" href="carrito.html" aria-label="Ver carrito de compras">
+                <i class="bi bi-cart3 fs-5" aria-hidden="true"></i>
+                <span class="d-none d-xl-inline">Carrito</span>
+                <span class="cart-badge" id="cartCount" aria-live="polite">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="py-4" tabindex="-1">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <span class="eyebrow">ADMINISTRACIÓN DE SISTEMA (ROL ADMIN)</span>
+          <h1 class="h2 mb-0 text-navy">Panel de Control FerroCasa</h1>
+        </div>
+        <button type="button" class="btn btn-coral" id="btnOpenNewProduct">
+          <i class="bi bi-plus-circle-fill me-2" aria-hidden="true"></i>Nuevo Producto (POST)
+        </button>
+      </div>
+
+      <!-- Tarjetas KPI -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="admin-stat-card">
+            <small class="text-muted text-uppercase fw-bold">Productos Activos</small>
+            <div class="fs-2 fw-bold text-navy" id="statProducts">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="admin-stat-card coral">
+            <small class="text-muted text-uppercase fw-bold">Pedidos / Facturas</small>
+            <div class="fs-2 fw-bold text-navy" id="statOrders">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="admin-stat-card">
+            <small class="text-muted text-uppercase fw-bold">Usuarios Registrados</small>
+            <div class="fs-2 fw-bold text-navy" id="statUsers">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="admin-stat-card coral">
+            <small class="text-muted text-uppercase fw-bold">Ventas Facturadas</small>
+            <div class="fs-2 fw-bold text-navy" id="statRevenue">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección 1: CRUD de Productos -->
+      <section class="card border-0 shadow-sm mb-5" aria-labelledby="crudHeading">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h2 class="h5 mb-0 text-navy fw-bold" id="crudHeading">
+            <i class="bi bi-box-seam-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>Gestión CRUD de Productos (PostgreSQL)
+          </h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">SKU</th>
+                <th scope="col">Img</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="text-end">Precio</th>
+                <th scope="col" class="text-center">Stock</th>
+                <th scope="col" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sección 2: Visor Administrador de Todas las Tablas de Base de Datos -->
+      <section class="card border-0 shadow-sm" aria-labelledby="tablesHeading">
+        <div class="card-header bg-white py-3">
+          <h2 class="h5 mb-3 text-navy fw-bold" id="tablesHeading">
+            <i class="bi bi-database-fill-gear me-2" style="color:var(--coral);" aria-hidden="true"></i>Inspector de Tablas del Sistema (<code>ferrocasa_sis_fact_inv.sql</code>)
+          </h2>
+          <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Tablas de la base de datos">
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab active" id="tab-pedidos" role="tab" aria-selected="true" aria-controls="adminDbTablePanel" data-table="pedidos">Facturas / Pedidos</button>
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab" id="tab-usuarios" role="tab" aria-selected="false" aria-controls="adminDbTablePanel" data-table="usuarios">Usuarios y Roles</button>
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab" id="tab-stockBodega" role="tab" aria-selected="false" aria-controls="adminDbTablePanel" data-table="stockBodega">Stock en Bodega</button>
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab" id="tab-categorias" role="tab" aria-selected="false" aria-controls="adminDbTablePanel" data-table="categorias">Categorías</button>
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab" id="tab-marcas" role="tab" aria-selected="false" aria-controls="adminDbTablePanel" data-table="marcas">Marcas</button>
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab" id="tab-cupones" role="tab" aria-selected="false" aria-controls="adminDbTablePanel" data-table="cupones">Cupones</button>
+            <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab" id="tab-clientes" role="tab" aria-selected="false" aria-controls="adminDbTablePanel" data-table="clientes">Clientes</button>
+          </div>
+        </div>
+        <div class="table-responsive" id="adminDbTablePanel" role="tabpanel" aria-labelledby="tab-pedidos" tabindex="0">
+          <table class="table table-striped align-middle mb-0">
+            <thead class="table-light" id="adminDbTableHead"></thead>
+            <tbody id="adminDbTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Crear / Editar Producto -->
+  <div class="modal fade" id="adminProductModal" tabindex="-1" aria-labelledby="adminModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h2 class="modal-title h5 mb-0 text-navy" id="adminModalTitle">Nuevo Producto</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="adminProductForm">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="prodCodigo" class="form-label fw-bold small">Código SKU</label>
+                <input type="text" class="form-control" id="prodCodigo" placeholder="Auto (ej. HER-011)">
+              </div>
+              <div class="col-md-8">
+                <label for="prodCategoria" class="form-label fw-bold small">Categoría *</label>
+                <select class="form-select" id="prodCategoria" required aria-required="true">
+                  <option value="HERR">Herramientas (HERR)</option>
+                  <option value="CONS">Construcción (CONS)</option>
+                  <option value="PINT">Pintura (PINT)</option>
+                  <option value="JARD">Jardín (JARD)</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="prodNombre" class="form-label fw-bold small">Nombre del Producto *</label>
+                <input type="text" class="form-control" id="prodNombre" required aria-required="true" minlength="3">
+              </div>
+              <div class="col-6">
+                <label for="prodPrecio" class="form-label fw-bold small">Precio Venta ($) *</label>
+                <input type="number" step="0.01" min="0.01" class="form-control" id="prodPrecio" required aria-required="true">
+              </div>
+              <div class="col-6">
+                <label for="prodStock" class="form-label fw-bold small">Stock Bodega *</label>
+                <input type="number" min="0" class="form-control" id="prodStock" required aria-required="true">
+              </div>
+              <div class="col-12">
+                <label for="prodImagen" class="form-label fw-bold small">URL Imagen (https://...)</label>
+                <input type="url" class="form-control" id="prodImagen" required aria-required="true">
+              </div>
+              <div class="col-12">
+                <label for="prodDescripcion" class="form-label fw-bold small">Descripción Técnica</label>
+                <textarea class="form-control" id="prodDescripcion" rows="2"></textarea>
+              </div>
+            </div>
+            <div id="adminProductAlert" class="alert alert-danger mt-3 mb-0" role="alert" style="display:none;"></div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-coral"><i class="bi bi-save me-1" aria-hidden="true"></i>Guardar en BD</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer mt-5 py-4">
+    <div class="container text-center text-white-50 small">
+      <div>© 2026 FerroCasa S.A. · Panel Administrativo MVC + Prisma + PostgreSQL</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="controllers/AppController.js"></script>
+  <script type="module" src="controllers/AdminController.js"></script>
+</body>
+</html>

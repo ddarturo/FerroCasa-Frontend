@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Catálogo completo de productos de ferretería, construcción, pintura y jardinería en FerroCasa Ecuador.">
+  <title>Catálogo de Productos | FerroCasa</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <!-- WCAG 2.4.1 Skip Link -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container">
+      <div class="topbar-content">
+        <div>
+          <i class="bi bi-truck me-1" aria-hidden="true"></i>
+          <span><strong>Envío gratis</strong> en compras superiores a $50 en todo el país</span>
+        </div>
+        <div class="topbar-links">
+          <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size:0.8rem; border-color:rgba(255,255,255,0.3);" data-bs-toggle="modal" data-bs-target="#locationModal" id="currentLocationBtn" aria-label="Cambiar ubicación de entrega">
+            <i class="bi bi-geo-alt-fill me-1" aria-hidden="true" style="color:var(--lime);"></i>
+            <span id="locationLabel">Quito, Pichincha</span>
+          </button>
+          <a href="tel:+593998765432"><i class="bi bi-telephone-fill" aria-hidden="true"></i> (02) 299-8800</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+      <div class="container gap-3">
+        <a class="brand" href="index.html" aria-label="FerroCasa, volver al inicio">
+          <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+          <span>Ferro<span>Casa</span></span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir menú de navegación">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <form class="search-form d-none d-lg-flex mx-auto" id="headerSearchForm" role="search">
+          <label for="headerSearchInput" class="visually-hidden">Buscar en el catálogo</label>
+          <input type="search" id="headerSearchInput" placeholder="Buscar taladro, martillo, pintura..." autocomplete="off">
+          <button type="submit" aria-label="Ejecutar búsqueda">
+            <i class="bi bi-search" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <div class="collapse navbar-collapse flex-grow-0" id="navbarMain">
+          <ul class="navbar-nav align-items-lg-center gap-1">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html">Inicio</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="catalogo.html" aria-current="page">Catálogo</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="nosotros.html">Nosotros</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="contacto.html">Contacto & FAQ</a>
+            </li>
+            <li class="nav-item ms-lg-2">
+              <a class="cart-nav-btn" href="carrito.html" aria-label="Ver carrito de compras">
+                <i class="bi bi-cart3 fs-5" aria-hidden="true"></i>
+                <span class="d-none d-xl-inline">Carrito</span>
+                <span class="cart-badge" id="cartCount" aria-live="polite">0</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Miga de Pan (Breadcrumb) -->
+  <nav aria-label="Miga de pan" class="breadcrumb-wrapper">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Catálogo de Productos</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Contenido Principal -->
+  <main id="main-content" class="py-4" tabindex="-1">
+    <div class="container">
+      
+      <!-- Encabezado de Sección -->
+      <div class="mb-4">
+        <span class="eyebrow">EQUIPAMIENTO PROFESIONAL & HOGAR</span>
+        <h1 class="h2 mb-2">Catálogo de Productos</h1>
+        <p class="text-muted">Explora nuestra selección completa con precios oficiales e inventario en tiempo real.</p>
+      </div>
+
+      <div class="row g-4">
+        
+        <!-- Barra Lateral de Filtros (Aside) -->
+        <aside class="col-lg-3" aria-label="Filtros de búsqueda">
+          <div class="card border-0 shadow-sm p-3 mb-4" style="background:#ffffff; border-radius: var(--radius-md);">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <h2 class="h5 mb-0 fw-bold"><i class="bi bi-funnel-fill me-1" style="color:var(--coral);" aria-hidden="true"></i> Filtros</h2>
+              <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" id="clearFiltersBtn">Limpiar todos</button>
+            </div>
+
+            <!-- Filtro de Categorías -->
+            <fieldset class="mb-4 border-0 p-0">
+              <legend class="form-label fw-bold fs-6" id="catGroupLabel">Categoría</legend>
+              <div class="d-flex flex-column gap-2" role="radiogroup" aria-labelledby="catGroupLabel">
+                <div class="form-check">
+                  <input class="form-check-input filter-cat" type="radio" name="catFilter" id="catAll" value="all" checked>
+                  <label class="form-check-label" for="catAll">Todas las categorías</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input filter-cat" type="radio" name="catFilter" id="catHerramientas" value="Herramientas">
+                  <label class="form-check-label" for="catHerramientas">Herramientas (25)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input filter-cat" type="radio" name="catFilter" id="catConstruccion" value="Construcción">
+                  <label class="form-check-label" for="catConstruccion">Construcción (25)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input filter-cat" type="radio" name="catFilter" id="catPintura" value="Pintura">
+                  <label class="form-check-label" for="catPintura">Pintura (25)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input filter-cat" type="radio" name="catFilter" id="catJardin" value="Jardín">
+                  <label class="form-check-label" for="catJardin">Jardinería (25)</label>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Filtro de Precio Máximo -->
+            <div class="mb-4">
+              <label for="priceRangeInput" class="form-label fw-bold">Precio Máximo: <strong id="priceDisplay" style="color:var(--coral);">$200</strong></label>
+              <input type="range" class="form-range" min="10" max="200" step="5" value="200" id="priceRangeInput">
+              <div class="d-flex justify-content-between small text-muted">
+                <span>$10</span>
+                <span>$200</span>
+              </div>
+            </div>
+
+            <!-- Filtro de Disponibilidad -->
+            <div class="mb-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="stockOnlyCheckbox" checked>
+                <label class="form-check-label fw-bold" for="stockOnlyCheckbox">Solo productos en stock</label>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+        <!-- Cuadrícula Principal de Productos -->
+        <section class="col-lg-9" aria-labelledby="catalogResultsHeading">
+          
+          <!-- Barra de Control de Resultados & Ordenamiento -->
+          <div class="card border-0 shadow-sm p-3 mb-4 bg-white" style="border-radius: var(--radius-md);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <h2 id="catalogResultsHeading" class="h6 mb-0 text-muted" aria-live="polite" tabindex="-1">
+                  Mostrando <strong class="text-navy" id="resultsCount">9</strong> productos encontrados
+                </h2>
+                <div id="activeFilterPill" class="mt-1" style="display:none;">
+                  <span class="badge bg-light text-dark border">
+                    Filtro: <span id="activeFilterName"></span>
+                    <button type="button" class="btn-close ms-1" style="font-size:0.6rem;" aria-label="Remover filtro" id="removePillBtn"></button>
+                  </span>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <label for="limitSelect" class="small fw-bold text-nowrap mb-0">Mostrar:</label>
+                <select class="form-select form-select-sm" id="limitSelect" style="width:auto;">
+                  <option value="9" selected>9 por pág.</option>
+                  <option value="18">18 por pág.</option>
+                  <option value="27">27 por pág.</option>
+                  <option value="45">45 por pág.</option>
+                </select>
+                <label for="sortSelect" class="small fw-bold text-nowrap mb-0 ms-1">Ordenar:</label>
+                <select class="form-select form-select-sm" id="sortSelect" style="width:auto; min-width:170px;">
+                  <option value="relevance">Más Relevantes</option>
+                  <option value="price-asc">Precio: Menor a Mayor</option>
+                  <option value="price-desc">Precio: Mayor a Menor</option>
+                  <option value="rating-desc">Mejor Calificados</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid de Productos -->
+          <div class="row g-4" id="catalogGrid">
+            <!-- Renderizado dinámico vía JavaScript -->
+          </div>
+
+          <!-- Mensaje de Sin Resultados -->
+          <div id="noResultsState" class="text-center py-5 bg-white rounded shadow-sm" style="display:none;">
+            <i class="bi bi-search fs-1 text-muted mb-3 d-block" aria-hidden="true"></i>
+            <h3 class="h4">No se encontraron productos con estos criterios</h3>
+            <p class="text-muted">Intenta cambiar la categoría o aumentar el rango de precio seleccionado.</p>
+            <button type="button" class="btn btn-coral" id="resetFiltersFromEmpty">Restablecer Filtros</button>
+          </div>
+
+          <!-- Paginación Adaptativa (Imitando Clase16Nov, 9 por página por defecto) -->
+          <nav class="pagination-wrapper" aria-label="Paginación de productos">
+            <div class="pagination-controls" id="paginationControls"></div>
+          </nav>
+
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de Ubicación -->
+  <div class="modal fade" id="locationModal" tabindex="-1" aria-labelledby="locationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h2 class="modal-title h5 mb-0" id="locationModalLabel">
+            <i class="bi bi-geo-alt-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>Selecciona tu Ciudad
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="list-group list-group-flush">
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Quito, Pichincha">
+              <strong>Quito, Pichincha</strong> - Entrega en 24h
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Guayaquil, Guayas">
+              <strong>Guayaquil, Guayas</strong> - Entrega en 24h
+            </button>
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn" data-city="Cuenca, Azuay">
+              <strong>Cuenca, Azuay</strong> - Entrega en 48h
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Universal -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <a class="brand text-white mb-3" href="index.html">
+            <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+            <span class="text-white">Ferro<span style="color:var(--coral);">Casa</span></span>
+          </a>
+          <p class="text-white-50 mb-3">Tu ferretería integral para cada etapa constructiva.</p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h2>Secciones</h2>
+          <ul class="footer-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalogo.html">Catálogo Completo</a></li>
+            <li><a href="nosotros.html">Quiénes Somos</a></li>
+            <li><a href="contacto.html">Contacto & FAQ</a></li>
+            <li><a href="carrito.html">Mi Carrito</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h2>Categorías</h2>
+          <ul class="footer-links">
+            <li><a href="catalogo.html?categoria=Herramientas">Herramientas</a></li>
+            <li><a href="catalogo.html?categoria=Construcción">Construcción</a></li>
+            <li><a href="catalogo.html?categoria=Pintura">Pintura</a></li>
+            <li><a href="catalogo.html?categoria=Jardín">Jardinería</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h2>Boletín de Ofertas</h2>
+          <form id="footerNewsletterForm" novalidate>
+            <label for="newsletterEmail" class="visually-hidden">Correo Electrónico</label>
+            <div class="input-group mb-2">
+              <input type="email" class="form-control" id="newsletterEmail" placeholder="tu.correo@ejemplo.com" required aria-describedby="newsletterError">
+              <button class="btn btn-coral" type="submit" aria-label="Suscribirse">
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div id="newsletterError" class="text-danger small fw-bold" style="display:none;" role="alert">Ingresa un correo válido.</div>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© 2026 FerroCasa S.A. Todos los derechos reservados.</div>
+        <div>Accesibilidad Web WCAG 2.2 AA</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts MVC -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="controllers/AppController.js"></script>
+  <script type="module" src="controllers/CatalogController.js"></script>
+</body>
+</html>
+

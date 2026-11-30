@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Confirmación de pedido exitoso y recibo de compra en FerroCasa Ecuador.">
+  <title>Pedido Confirmado | FerroCasa</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+      <div class="container gap-3">
+        <a class="brand" href="index.html" aria-label="FerroCasa, volver al inicio">
+          <span class="brand-mark"><i class="bi bi-tools" aria-hidden="true"></i></span>
+          <span>Ferro<span>Casa</span></span>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-3">
+          <a href="index.html" class="btn btn-outline-navy btn-sm">
+            <i class="bi bi-house-door me-1" aria-hidden="true"></i> Volver a la Tienda
+          </a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Miga de pan -->
+  <nav aria-label="Miga de pan" class="breadcrumb-wrapper">
+    <div class="container">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="catalogo.html">Catálogo</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Pedido Confirmado</li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- Contenido Principal -->
+  <main id="main-content" class="py-5" tabindex="-1">
+    <div class="container" style="max-width: 900px;">
+
+      <!-- Pasos del Proceso (Todos Completados) -->
+      <div class="checkout-steps mb-5">
+        <div class="step-item completed">
+          <div class="step-circle"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+          <span class="step-label">Carrito</span>
+        </div>
+        <div class="step-item completed">
+          <div class="step-circle"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+          <span class="step-label">Datos & Envío</span>
+        </div>
+        <div class="step-item active">
+          <div class="step-circle" aria-current="step"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+          <span class="step-label">¡Pedido Exitoso!</span>
+        </div>
+      </div>
+
+      <!-- Tarjeta Principal de Éxito -->
+      <div class="card border-0 shadow-sm p-4 p-md-5 bg-white rounded-3 text-center mb-4">
+        <div class="mb-3">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 4.5rem;" aria-hidden="true"></i>
+        </div>
+        <span class="eyebrow" style="color:var(--success);">TRANSACCIÓN COMPLETADA SATISFACTORIAMENTE</span>
+        <h1 class="display-6 fw-bold text-navy mb-2" id="orderSuccessTitle">¡Gracias por tu compra!</h1>
+        <p class="lead mx-auto mb-4" style="max-width:600px;">
+          Hemos recibido tu orden y emitido la factura correspondiente. Te hemos enviado un comprobante a tu correo con los detalles del despacho.
+        </p>
+
+        <div class="p-3 bg-light rounded-3 d-inline-block mx-auto mb-4 border">
+          <span class="text-muted small d-block">Número de Orden Oficial:</span>
+          <strong class="fs-4 text-navy" id="displayOrderNumber">FC-2026-00000</strong>
+        </div>
+
+        <!-- Línea de Tiempo de Entrega -->
+        <div class="row g-3 text-start my-3 p-3 border rounded bg-white">
+          <div class="col-12"><h2 class="h6 fw-bold text-navy mb-3">Seguimiento Estimado del Pedido:</h2></div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center gap-2 text-success fw-bold small">
+              <i class="bi bi-check-circle-fill fs-5" aria-hidden="true"></i>
+              <span>1. Confirmado</span>
+            </div>
+            <small class="text-muted d-block ps-4">Hoy, En proceso</small>
+          </div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center gap-2 text-navy fw-bold small">
+              <i class="bi bi-box-seam fs-5 text-coral" aria-hidden="true"></i>
+              <span>2. Embalaje</span>
+            </div>
+            <small class="text-muted d-block ps-4">Bodega Central</small>
+          </div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center gap-2 text-muted fw-bold small">
+              <i class="bi bi-truck fs-5" aria-hidden="true"></i>
+              <span>3. En Transporte</span>
+            </div>
+            <small class="text-muted d-block ps-4">Ruta local</small>
+          </div>
+          <div class="col-md-3">
+            <div class="d-flex align-items-center gap-2 text-muted fw-bold small">
+              <i class="bi bi-geo-alt fs-5" aria-hidden="true"></i>
+              <span>4. Entregado</span>
+            </div>
+            <small class="text-muted d-block ps-4">24h estimadas</small>
+          </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+          <button type="button" class="btn btn-navy" onclick="window.print();">
+            <i class="bi bi-printer-fill me-2" aria-hidden="true"></i> Imprimir / Guardar Recibo
+          </button>
+          <a href="catalogo.html" class="btn btn-coral">
+            <i class="bi bi-bag-plus-fill me-2" aria-hidden="true"></i> Realizar Otra Compra
+          </a>
+        </div>
+      </div>
+
+      <!-- Recibo Detallado de Facturación -->
+      <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+        <h2 class="h5 pb-2 border-bottom text-navy mb-4">Comprobante de Compra y Factura Electrónica</h2>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <h3 class="h6 fw-bold text-muted text-uppercase">Datos del Cliente & Factura:</h3>
+            <ul class="list-unstyled mb-0 small" id="customerInfoList">
+              <li><strong>Nombre:</strong> <span id="recName">Cliente FerroCasa</span></li>
+              <li><strong>Cédula / RUC:</strong> <span id="recId">1790000000</span></li>
+              <li><strong>Email:</strong> <span id="recEmail">cliente@correo.com</span></li>
+              <li><strong>Teléfono:</strong> <span id="recPhone">0990000000</span></li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h3 class="h6 fw-bold text-muted text-uppercase">Dirección de Despacho:</h3>
+            <ul class="list-unstyled mb-0 small" id="shippingInfoList">
+              <li><strong>Ciudad:</strong> <span id="recCity">Quito</span></li>
+              <li><strong>Dirección:</strong> <span id="recAddress">Calle Principal</span></li>
+              <li><strong>Método de Pago:</strong> <span id="recPayment">Tarjeta</span></li>
+              <li><strong>Fecha de Emisión:</strong> <span id="recDate">3 de Noviembre, 2026</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Artículo</th>
+                <th scope="col" class="text-center">Cant.</th>
+                <th scope="col" class="text-end">Precio Unit.</th>
+                <th scope="col" class="text-end">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="receiptTableBody">
+              <!-- Se inyecta dinámicamente -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-end fw-bold">Subtotal Artículos:</td>
+                <td class="text-end" id="recSubtotal">$0.00</td>
+              </tr>
+              <tr id="recDiscountRow" style="display:none;" class="text-success">
+                <td colspan="3" class="text-end fw-bold">Descuento Aplicado:</td>
+                <td class="text-end" id="recDiscount">-$0.00</td>
+              </tr>
+              <tr>
+                <td colspan="3" class="text-end fw-bold">IVA (15%):</td>
+                <td class="text-end" id="recIva">$0.00</td>
+              </tr>
+              <tr>
+                <td colspan="3" class="text-end fw-bold">Costo de Envío:</td>
+                <td class="text-end" id="recShipping">$0.00</td>
+              </tr>
+              <tr class="table-active">
+                <td colspan="3" class="text-end fw-bold fs-5 text-navy">TOTAL PAGADO:</td>
+                <td class="text-end fw-bold fs-5 text-coral" id="recTotal">$0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer Universal -->
+  <footer class="site-footer">
+    <div class="container text-center text-white-50 small">
+      <div>FerroCasa S.A. | RUC: 1792048592001 · Matriz: Av. Galo Plaza Lasso N54-210, Quito, Ecuador</div>
+      <div>Atención al cliente: 1800-FERRO (33776) · soporte@ferrocasa.com.ec</div>
+    </div>
+  </footer>
+
+  <!-- Scripts MVC -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="controllers/AppController.js"></script>
+  <script type="module" src="controllers/ConfirmationController.js"></script>
+</body>
+</html>
+

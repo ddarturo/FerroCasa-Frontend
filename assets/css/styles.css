@@ -1,0 +1,1155 @@
+/* ==========================================================================
+   FerroCasa - Sistema de Diseño y Hoja de Estilos Maestra
+   Prototipo de Alta Fidelidad - Interacción Humano-Computador (IHC)
+   Cumplimiento estricto: WCAG 2.2 Nivel AA, Heurísticas de Usabilidad UX/UI
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VARIABLES DE DISEÑO (DESIGN TOKENS)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Paleta Cromática Primaria & Semántica */
+  --navy: #13343d;           /* Primario corporativo: Contraste > 12:1 sobre blanco */
+  --navy-dark: #091c22;      /* Fondo barra superior y encabezados oscuros */
+  --navy-light: #1f4f5c;     /* Variante secundaria */
+  --coral: #c83803;          /* Acento principal / Acción: Contraste > 4.7:1 sobre fondo claro */
+  --coral-hover: #9e2a00;    /* Estado hover/active de alto contraste (> 7:1) */
+  --coral-light: #fff0eb;    /* Fondos suaves de alerta/destaque */
+  --lime: #e5b300;           /* Acento secundario y foco visible */
+  --lime-bg: #fff9db;        /* Fondo badges */
+  
+  /* Escala de Neutros */
+  --ink: #16201e;            /* Texto principal: 15.2:1 ratio sobre blanco (Excelente legibilidad) */
+  --ink-soft: #4b5855;       /* Texto secundario / Meta: 5.6:1 ratio (Supera 4.5:1 de WCAG AA) */
+  --ink-muted: #6b7774;      /* Placeholder y bordes sutiles */
+  --paper: #f7faf9;          /* Fondo base del sitio */
+  --surface: #ffffff;        /* Fondo de tarjetas, inputs y modales */
+  --line: #d1d9d5;           /* Bordes estándar */
+  --line-dark: #9daaa5;      /* Bordes de formulario accesibles (3:1 contrast) */
+  
+  /* Estados de Retroalimentación */
+  --success: #1b7a43;        /* Éxito y disponibilidad en stock */
+  --success-bg: #eaf6ef;
+  --error: #b71c1c;          /* Errores y validación de formulario */
+  --error-bg: #fde8e8;
+  --warning: #b26a00;
+  
+  /* Tipografía */
+  --font-display: "Barlow Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  
+  /* Elevación y Sombras */
+  --shadow-sm: 0 2px 6px rgba(19, 52, 61, 0.06);
+  --shadow-md: 0 8px 24px rgba(19, 52, 61, 0.08);
+  --shadow-lg: 0 16px 40px rgba(19, 52, 61, 0.12);
+  
+  /* Sistema de Espaciado Modular (Base 8px) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+  
+  /* Radio de bordes */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  
+  /* Accesibilidad: Foco */
+  --focus-outline: 3px solid #e5b300;
+  --focus-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   2. RESETEO & REGLAS BASE DE ACCESIBILIDAD (WCAG 2.2)
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease-in-out;
+}
+
+a:hover {
+  color: var(--coral-hover);
+}
+
+/* Enlace de salto accesible (WCAG 2.4.1 Bypass Blocks) */
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  background-color: var(--navy-dark);
+  color: #ffffff;
+  padding: 12px 20px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  z-index: 9999;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--lime);
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+  transition: top 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* Indicador de Foco Visible Universal (WCAG 2.4.7 Focus Visible & 2.4.11 Focus Appearance) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+[role="tab"]:focus-visible,
+[role="button"]:focus-visible,
+.form-check-input:focus-visible,
+.form-range:focus-visible,
+.btn-close:focus-visible,
+.accordion-button:focus-visible,
+.dropdown-item:focus-visible,
+.navbar-toggler:focus-visible {
+  outline: 3px solid #d84315 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(229, 179, 0, 0.5) !important;
+}
+
+/* WCAG 2.3.3 Reduced Motion: Respeto a usuarios con sensibilidad vestibular */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. TIPOGRAFÍA & JERARQUÍA VISUAL
+   -------------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.05;
+  margin-top: 0;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  margin-bottom: 0.85rem;
+}
+
+h3 {
+  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+  margin-bottom: 0.5rem;
+}
+
+h4 {
+  font-size: 1.25rem;
+}
+
+.lead {
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  max-width: 65ch;
+  line-height: 1.5;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--coral);
+  margin-bottom: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. COMPONENTES: BOTONES & OBJETIVOS TÁCTILES (TARGET SIZE >= 44x44px)
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  min-height: 44px; /* WCAG 2.2 - Criterio 2.5.8 Target Size */
+  min-width: 44px;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.2s ease;
+  line-height: 1.2;
+}
+
+.btn-primary, .btn-coral {
+  background-color: var(--coral);
+  color: #ffffff !important;
+  border-color: var(--coral);
+  box-shadow: 0 4px 10px rgba(200, 56, 3, 0.25);
+}
+
+.btn-primary:hover, .btn-coral:hover {
+  background-color: var(--coral-hover);
+  border-color: var(--coral-hover);
+  box-shadow: 0 6px 14px rgba(200, 56, 3, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+  background-color: transparent;
+  color: var(--coral) !important;
+  border-color: var(--coral);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--coral);
+  color: #ffffff !important;
+}
+
+.btn-navy {
+  background-color: var(--navy);
+  color: #ffffff !important;
+  border-color: var(--navy);
+}
+
+.btn-navy:hover {
+  background-color: var(--navy-dark);
+  border-color: var(--navy-dark);
+}
+
+.btn-outline-navy {
+  background-color: transparent;
+  color: var(--navy) !important;
+  border-color: var(--navy);
+}
+
+.btn-outline-navy:hover {
+  background-color: var(--navy);
+  color: #ffffff !important;
+}
+
+.btn-secondary {
+  background-color: #e9ecef;
+  color: var(--ink) !important;
+  border-color: var(--line);
+}
+
+.btn-secondary:hover {
+  background-color: #dee2e6;
+}
+
+.btn-lg {
+  min-height: 50px;
+  padding: 0.8rem 1.8rem;
+  font-size: 1.05rem;
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. HEADER, NAVEGACIÓN & TOPBAR
+   -------------------------------------------------------------------------- */
+.topbar {
+  background-color: var(--navy-dark);
+  color: #dce8e5;
+  font-size: 0.82rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.topbar-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.topbar-links a, .topbar-links span {
+  color: #e0ecea;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.topbar-links a:hover {
+  color: var(--lime);
+  text-decoration: underline;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background-color: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.navbar {
+  padding: 0.75rem 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 800;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background-color: var(--coral);
+  color: #ffffff;
+  border-radius: 8px 8px 8px 2px;
+  font-size: 1.2rem;
+  transform: rotate(-4deg);
+}
+
+.brand-mark i {
+  transform: rotate(4deg);
+}
+
+.brand span > span {
+  color: var(--coral);
+}
+
+/* Barra de búsqueda accesible */
+.search-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+}
+
+.search-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 2.8rem 0.6rem 1rem;
+  border: 2px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.search-form button {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  bottom: 2px;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.search-form button:hover {
+  color: var(--coral);
+}
+
+/* Enlaces de la barra de navegación */
+.nav-link {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-link:hover {
+  color: var(--coral);
+}
+
+.nav-link.active,
+.nav-link[aria-current="page"] {
+  color: var(--navy);
+  font-weight: 800;
+  border-bottom: 3px solid var(--coral);
+}
+
+/* Botón del Carrito en Cabecera */
+.cart-nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--navy);
+  color: #ffffff !important;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+
+.cart-nav-btn:hover {
+  background-color: var(--navy-dark);
+}
+
+.cart-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--coral);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   6. BREADCRUMBS (MIGA DE PAN) - HEURÍSTICA 1 & 4 (ORIENTACIÓN CLARA)
+   -------------------------------------------------------------------------- */
+.breadcrumb-wrapper {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 0;
+  font-size: 0.88rem;
+}
+
+.breadcrumb {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  content: "›";
+  padding-right: 0.5rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.breadcrumb-item a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+  color: var(--coral);
+  text-decoration: underline;
+}
+
+.breadcrumb-item.active {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   7. TARJETAS DE PRODUCTO & CATÁLOGO
+   -------------------------------------------------------------------------- */
+.product-card {
+  position: relative;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--navy);
+}
+
+.product-thumb {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  background-color: #f1f4f3;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-thumb img {
+  transform: scale(1.05);
+}
+
+.badge-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius-sm);
+  z-index: 2;
+}
+
+.badge-tag.nuevo {
+  background-color: var(--navy);
+  color: #ffffff;
+}
+
+.badge-tag.oferta {
+  background-color: var(--coral);
+  color: #ffffff;
+}
+
+.badge-tag.bestseller, .badge-tag.destacado {
+  background-color: var(--lime);
+  color: var(--navy-dark);
+}
+
+.product-info {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.product-cat {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+
+.product-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+}
+
+.product-title a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.product-title a:hover {
+  color: var(--coral);
+}
+
+.product-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.75rem;
+}
+
+.product-rating .stars {
+  color: #e5b300;
+}
+
+.stock-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.stock-in {
+  color: var(--success);
+}
+
+.stock-low {
+  color: var(--warning);
+}
+
+.product-pricing {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.current-price {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1;
+}
+
+.original-price {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------------------
+   8. FORMULARIOS ACCESIBLES (WCAG 3.3 INPUT ASSISTANCE)
+   -------------------------------------------------------------------------- */
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--navy);
+  margin-bottom: 0.4rem;
+}
+
+.form-label .required-mark {
+  color: var(--error);
+  margin-left: 0.2rem;
+}
+
+.form-control, .form-select {
+  width: 100%;
+  min-height: 46px; /* WCAG Target size */
+  padding: 0.65rem 0.9rem;
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 2px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(19, 52, 61, 0.2);
+}
+
+.form-text {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin-top: 0.35rem;
+}
+
+.form-error {
+  display: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--error);
+  margin-top: 0.35rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.is-invalid {
+  border-color: var(--error) !important;
+  background-color: #fff9f9;
+}
+
+.is-invalid + .form-error,
+.form-group.has-error .form-error {
+  display: flex;
+}
+
+/* --------------------------------------------------------------------------
+   9. TABLA DE CARRITO & RESUMEN DE PAGO
+   -------------------------------------------------------------------------- */
+.cart-table-wrapper {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.cart-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cart-table th {
+  background-color: #f1f4f3;
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1rem 1.25rem;
+  text-align: left;
+  border-bottom: 2px solid var(--line);
+}
+
+.cart-table td {
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.cart-item-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cart-item-img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.quantity-control {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.quantity-btn {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.quantity-btn:hover {
+  background-color: #eef2f0;
+}
+
+.quantity-input {
+  width: 44px;
+  height: 40px;
+  border: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--navy);
+}
+
+.order-summary-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.summary-row.total-row {
+  border-top: 2px solid var(--line);
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 1.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   10. PASOS DE CHECKOUT & ESTADO DEL SISTEMA (HEURÍSTICA 1)
+   -------------------------------------------------------------------------- */
+.checkout-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.checkout-steps::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background-color: var(--line);
+  z-index: 1;
+}
+
+.step-item {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  flex: 1;
+}
+
+.step-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  border: 3px solid var(--line);
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 0.4rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.step-item.active .step-circle {
+  background-color: var(--coral);
+  border-color: var(--coral);
+  color: #ffffff;
+}
+
+.step-item.completed .step-circle {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+.step-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.step-item.active .step-label {
+  color: var(--coral);
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   11. NOTIFICACIÓN TOAST ACCESIBLE (ARIA-LIVE)
+   -------------------------------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+}
+
+.accessible-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--navy-dark);
+  color: #ffffff;
+  padding: 1rem 1.4rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border-left: 5px solid var(--lime);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+}
+
+.accessible-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   12. FOOTER UNIVERSAL
+   -------------------------------------------------------------------------- */
+.site-footer {
+  background-color: var(--navy-dark);
+  color: #dce8e5;
+  padding: 3.5rem 0 1.5rem;
+  border-top: 5px solid var(--coral);
+  margin-top: 4rem;
+}
+
+.site-footer h2, .site-footer h3 {
+  color: #ffffff;
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 0.6rem;
+}
+
+.footer-links a {
+  color: #b5c7c2;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+  color: var(--lime);
+  text-decoration: underline;
+}
+
+.footer-bottom {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: #92a49f;
+}
+
+/* --------------------------------------------------------------------------
+   13. ESTILOS DE IMPRESIÓN (PRINT STYLES PARA INFORME Y RECIBOS)
+   -------------------------------------------------------------------------- */
+@media print {
+  .site-header, .site-footer, .skip-link, .btn, .breadcrumb-wrapper, .topbar {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   14. RETO 2: AUTENTICACIÓN, ROLES Y PANEL ADMIN (WCAG 2.2 AA)
+   -------------------------------------------------------------------------- */
+.auth-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: 2px solid var(--navy);
+  color: var(--navy);
+  background: #ffffff;
+  text-decoration: none;
+  min-height: 44px;
+  transition: all 0.2s ease;
+}
+
+.auth-nav-pill:hover {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.auth-nav-pill.logged-in {
+  background: rgba(19, 52, 61, 0.08);
+}
+
+.admin-nav-link {
+  background: rgba(200, 56, 3, 0.12);
+  color: var(--coral) !important;
+  border-radius: 8px;
+  font-weight: 800 !important;
+}
+
+.auth-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 12px 32px rgba(19, 52, 61, 0.12);
+  border-top: 6px solid var(--coral);
+  overflow: visible;
+}
+
+.auth-card .nav-tabs {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.admin-table-tab[aria-selected="true"],
+.admin-table-tab.active {
+  background-color: var(--navy);
+  color: #ffffff !important;
+  border-color: var(--navy);
+}
+
+.admin-stat-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.25rem;
+  border-left: 5px solid var(--navy);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.admin-stat-card.coral {
+  border-left-color: var(--coral);
+}
+
+.badge-role-admin {
+  background-color: #7c2d12;
+  color: #ffffff;
+}
+
+.badge-role-user {
+  background-color: #13343d;
+  color: #ffffff;
+}
+
+.badge-tag.bestseller {
+  background-color: #13343d;
+  color: #e5b300;
+}
+
+/* --------------------------------------------------------------------------
+   15. PAGINACIÓN ADAPTATIVA (IMITANDO CLASE16NOV + WCAG 2.2 AA)
+   -------------------------------------------------------------------------- */
+.pagination-wrapper {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.pagination-controls {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.p-btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.65rem;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--navy);
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.p-btn:hover:not(:disabled) {
+  border-color: var(--coral);
+  color: var(--coral);
+  background: #fff5f2;
+}
+
+.p-btn.active {
+  background: var(--navy);
+  color: #ffffff;
+  border-color: var(--navy);
+}
+
+.p-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ferrocasa-reto2-frontend",
+  "version": "1.0.0",
+  "description": "Servidor estático de desarrollo para Frontend MVC FerroCasa (Puerto 5500)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
