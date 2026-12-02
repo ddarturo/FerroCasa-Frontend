@@ -114,8 +114,7 @@ export const AppController = {
           btn.classList.toggle('active', Boolean(isMatch));
           const subText = btn.querySelector('.small');
           if (subText) {
-            subText.classList.toggle('text-light', Boolean(isMatch));
-            subText.classList.toggle('text-muted', !isMatch);
+            subText.classList.remove('text-light', 'text-muted');
           }
           const badge = btn.querySelector('.badge');
           if (badge) {
@@ -159,7 +158,7 @@ export const AppController = {
               <div class="d-flex justify-content-between align-items-center gap-2">
                 <div>
                   <strong>${escapeHtml(s.descripcion)}</strong> · ${escapeHtml(s.ciudad)}
-                  <div class="small ${isActive ? 'text-light' : 'text-muted'}">${escapeHtml(s.direccion)} · ${escapeHtml(s.horario || 'Retiro disponible')}</div>
+                  <div class="small">${escapeHtml(s.direccion)} · ${escapeHtml(s.horario || 'Retiro disponible')}</div>
                 </div>
                 <span class="badge ${isActive ? 'bg-light text-dark' : 'bg-success-subtle text-success'}">${isActive ? 'Activa' : `${s.tiempoEntregaHoras || 24}h`}</span>
               </div>
@@ -183,7 +182,7 @@ export const AppController = {
               <div class="d-flex justify-content-between align-items-center gap-2">
                 <div>
                   <strong>${escapeHtml(c.nombre)}</strong>${c.provincia ? ` · ${escapeHtml(c.provincia)}` : ''}
-                  <div class="small ${isActive ? 'text-light' : 'text-muted'}">Cobertura de envío a domicilio (${c.tiempoEntregaHoras || 24}h)</div>
+                  <div class="small">Cobertura de envío a domicilio (${c.tiempoEntregaHoras || 24}h)</div>
                 </div>
                 <span class="badge ${isActive ? 'bg-light text-dark' : 'bg-info-subtle text-dark'}">${isActive ? 'Activa' : 'Envío'}</span>
               </div>

@@ -1173,16 +1173,45 @@ h4 {
   cursor: not-allowed;
 }
 
-.location-option-btn.active,
-.location-option-btn.active:hover,
-.location-option-btn.active:focus {
-  background-color: var(--navy);
-  border-color: var(--navy);
-  color: #ffffff;
+.location-option-btn {
+  background-color: #ffffff !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
 }
 
-.location-option-btn.active .text-muted,
+.location-option-btn strong {
+  color: var(--navy) !important;
+}
+
+.location-option-btn .small {
+  color: var(--ink-soft) !important;
+}
+
+.location-option-btn:hover,
+.location-option-btn:focus,
+.location-option-btn:focus-visible {
+  background-color: #f1f5f9 !important;
+  color: var(--navy) !important;
+}
+
+.location-option-btn:hover .small,
+.location-option-btn:focus .small,
+.location-option-btn:focus-visible .small {
+  color: var(--ink-soft) !important;
+}
+
+.location-option-btn.active,
+.location-option-btn.active:hover,
+.location-option-btn.active:focus,
+.location-option-btn.active:focus-visible {
+  background-color: var(--navy) !important;
+  border-color: var(--navy) !important;
+  color: #ffffff !important;
+}
+
+.location-option-btn.active strong,
 .location-option-btn.active .small,
-.location-option-btn.active strong {
+.location-option-btn.active .text-muted,
+.location-option-btn.active .text-light {
   color: #ffffff !important;
 }
