@@ -103,7 +103,109 @@
         </div>
       </div>
 
-      <!-- Sección 1: CRUD de Productos -->
+      <!-- Sección 0: Directorio de las 35 Pantallas Administrativas (1 por cada tabla) -->
+      <section class="card border-0 shadow-sm mb-5" aria-labelledby="dir35Heading">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h2 class="h5 mb-0 text-navy fw-bold" id="dir35Heading">
+              <i class="bi bi-grid-3x3-gap-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>
+              Pantallas CRUD Completas — <span id="statTables35">35</span> Tablas de PostgreSQL
+            </h2>
+            <small class="text-muted">Haz clic en cualquier tabla para abrir su pantalla CRUD dedicada (crear, editar y eliminar sin tocar la BD).</small>
+          </div>
+          <div style="min-width: 240px;">
+            <label for="screenDirectorySearch" class="visually-hidden">Filtrar pantallas de tablas</label>
+            <input type="search" class="form-control form-control-sm" id="screenDirectorySearch" placeholder="Buscar tabla (ej. ciudad, proveedor, kardex)...">
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row" id="admin35ScreensDirectory">
+            <div class="col-12 text-muted small">Cargando las 35 pantallas...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 0B: Flujo Completo Orden de Compra -> Bodega (Lote + Kardex ING) -> Venta (Kardex VTA) -->
+      <section class="card border-0 shadow-sm mb-5" aria-labelledby="flowHeading">
+        <div class="card-header bg-white py-3">
+          <h2 class="h5 mb-1 text-navy fw-bold" id="flowHeading">
+            <i class="bi bi-arrow-left-right me-2" style="color:var(--coral);" aria-hidden="true"></i>
+            Flujo Completo de Inventario: Orden de Compra → Bodega → Kardex → Venta
+          </h2>
+          <small class="text-muted">Crea una Orden de Compra a proveedor, recíbela en Bodega <code>BOD1</code> (crea <code>LOTE_ENTRADA</code>, suma stock y registra <code>KARDEX ING</code>) y verifica la salida FIFO al vender (<code>KARDEX VTA</code>).</small>
+        </div>
+        <div class="card-body">
+          <form id="purchaseOrderForm" class="row g-2 align-items-end mb-4 p-3 bg-light rounded border">
+            <div class="col-md-4">
+              <label for="poProveedor" class="form-label fw-bold small">Proveedor *</label>
+              <select class="form-select form-select-sm" id="poProveedor" required aria-required="true"></select>
+            </div>
+            <div class="col-md-4">
+              <label for="poProducto" class="form-label fw-bold small">Producto *</label>
+              <select class="form-select form-select-sm" id="poProducto" required aria-required="true"></select>
+            </div>
+            <div class="col-6 col-md-1">
+              <label for="poCantidad" class="form-label fw-bold small">Cant. *</label>
+              <input type="number" class="form-control form-control-sm" id="poCantidad" min="1" value="10" required aria-required="true">
+            </div>
+            <div class="col-6 col-md-1">
+              <label for="poCosto" class="form-label fw-bold small">Costo $</label>
+              <input type="number" step="0.01" min="0" class="form-control form-control-sm" id="poCosto" placeholder="Auto">
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="submit" class="btn btn-navy btn-sm">
+                <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Nueva OC
+              </button>
+            </div>
+          </form>
+
+          <h3 class="h6 fw-bold text-navy mb-2">1) Órdenes de Compra (Paso 1 → Paso 2: Recibir en Bodega)</h3>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">N° Orden</th>
+                  <th scope="col">Proveedor</th>
+                  <th scope="col">Detalle</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="text-end">Monto</th>
+                  <th scope="col" class="text-end">Recepción en Bodega</th>
+                </tr>
+              </thead>
+              <tbody id="purchaseOrdersBody"></tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h3 class="h6 fw-bold text-navy mb-0">2) Trazabilidad Kardex en Tiempo Real (<code>ING</code> Compras / <code>VTA</code> Ventas)</h3>
+            <div class="d-flex align-items-center gap-2">
+              <label for="kardexProductFilter" class="small fw-bold mb-0">Filtrar producto:</label>
+              <select class="form-select form-select-sm" id="kardexProductFilter" style="width:auto; max-width:260px;">
+                <option value="ALL">Todos los productos</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Kardex</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Producto</th>
+                  <th scope="col">Movimiento</th>
+                  <th scope="col">Bodega</th>
+                  <th scope="col">Lote</th>
+                  <th scope="col">Documento Origen</th>
+                  <th scope="col" class="text-end">Cantidad</th>
+                </tr>
+              </thead>
+              <tbody id="kardexTraceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 1: CRUD Rápido de Productos -->
       <section class="card border-0 shadow-sm mb-5" aria-labelledby="crudHeading">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <h2 class="h5 mb-0 text-navy fw-bold" id="crudHeading">

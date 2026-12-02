@@ -1083,6 +1083,20 @@ h4 {
   border-color: var(--navy);
 }
 
+.bg-navy {
+  background-color: var(--navy) !important;
+}
+
+.screen-dir-card {
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.screen-dir-card:hover {
+  border-color: var(--coral) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(19, 52, 61, 0.1) !important;
+}
+
 .admin-stat-card {
   background: #ffffff;
   border-radius: 12px;

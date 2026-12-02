@@ -1,6 +1,6 @@
 import { AuthModel } from '../models/AuthModel.js';
 import { CartModel } from '../models/CartModel.js';
-import { LayoutView } from '../views/LayoutView.js';
+import { LayoutView, getBasePath } from '../views/LayoutView.js';
 
 /**
  * AppController - Controlador global compartido entre todas las páginas
@@ -62,8 +62,12 @@ export const AppController = {
     LayoutView.renderAuthNavbar(user, () => {
       AuthModel.logout();
       LayoutView.showToast('Sesión cerrada correctamente.');
-      if (window.location.pathname.endsWith('admin.html') || window.location.pathname.endsWith('checkout.html')) {
-        window.location.href = 'index.html';
+      if (
+        window.location.pathname.endsWith('admin.html') ||
+        window.location.pathname.includes('/admin/') ||
+        window.location.pathname.endsWith('checkout.html')
+      ) {
+        window.location.href = `${getBasePath()}index.html`;
       } else {
         window.location.reload();
       }
@@ -115,7 +119,8 @@ export const AppController = {
       e.preventDefault();
       const input = document.getElementById('headerSearchInput');
       const q = input ? input.value.trim() : '';
-      window.location.href = q ? `catalogo.html?q=${encodeURIComponent(q)}` : 'catalogo.html';
+      const base = getBasePath();
+      window.location.href = q ? `${base}catalogo.html?q=${encodeURIComponent(q)}` : `${base}catalogo.html`;
     });
   },
 

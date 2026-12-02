@@ -70,6 +70,170 @@ export const AdminView = {
     );
   },
 
+  renderDirectory35Tables(container, schemaData, query = '') {
+    if (!container || !schemaData?.tables) return;
+    const term = query.trim().toLowerCase();
+    const filtered = term
+      ? schemaData.tables.filter(
+          (t) =>
+            t.label.toLowerCase().includes(term) ||
+            t.key.toLowerCase().includes(term) ||
+            t.group.toLowerCase().includes(term)
+        )
+      : schemaData.tables;
+
+    if (filtered.length === 0) {
+      container.innerHTML =
+        '<div class="col-12 text-center text-muted py-3">Ninguna tabla coincide con la búsqueda.</div>';
+      return;
+    }
+
+    const groups = new Map();
+    filtered.forEach((t, idx) => {
+      if (!groups.has(t.group)) groups.set(t.group, []);
+      groups.get(t.group).push({ ...t, num: schemaData.tables.indexOf(t) + 1 });
+    });
+
+    container.innerHTML = Array.from(groups.entries())
+      .map(
+        ([groupName, items]) => `
+        <div class="col-12 mb-3">
+          <h3 class="h6 text-uppercase fw-bold text-navy border-bottom pb-1 mb-2">${escapeHtml(groupName)} (${items.length})</h3>
+          <div class="row g-2">
+            ${items
+              .map(
+                (t) => `
+              <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <a href="admin/${escapeHtml(t.key)}.html" class="card h-100 border text-decoration-none p-2 shadow-sm screen-dir-card">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge bg-light text-dark border">#${t.num}</span>
+                    <span class="badge bg-navy text-white">${t.count} reg.</span>
+                  </div>
+                  <strong class="text-navy small d-block">${escapeHtml(t.label)}</strong>
+                  <code class="small text-muted">${escapeHtml(t.key)}</code>
+                </a>
+              </div>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      )
+      .join('');
+  },
+
+  renderPurchaseFlowSelects(providers, products) {
+    const prvSel = document.getElementById('poProveedor');
+    const prdSel = document.getElementById('poProducto');
+    const krdFilter = document.getElementById('kardexProductFilter');
+
+    if (prvSel && providers) {
+      prvSel.innerHTML = providers
+        .map(
+          (p) =>
+            `<option value="${escapeHtml(p.prv_ci_ruc)}">${escapeHtml(p.prv_nombre)} (${escapeHtml(p.prv_ci_ruc)})</option>`
+        )
+        .join('');
+    }
+
+    if (prdSel && products) {
+      prdSel.innerHTML = products
+        .map(
+          (p) =>
+            `<option value="${escapeHtml(p.codigo)}" data-cost="${Number(p.precioCompra || p.precio * 0.7).toFixed(2)}">${escapeHtml(p.codigo)} — ${escapeHtml(p.nombre)} (Stock: ${p.stock})</option>`
+        )
+        .join('');
+    }
+
+    if (krdFilter && products) {
+      const current = krdFilter.value || 'ALL';
+      krdFilter.innerHTML =
+        '<option value="ALL">Todos los productos</option>' +
+        products
+          .map(
+            (p) =>
+              `<option value="${escapeHtml(p.codigo)}" ${p.codigo === current ? 'selected' : ''}>${escapeHtml(p.codigo)} — ${escapeHtml(p.nombre)}</option>`
+          )
+          .join('');
+    }
+  },
+
+  renderPurchaseOrders(tbody, orders, { onReceive }) {
+    if (!tbody) return;
+    if (!orders || orders.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="6" class="text-center text-muted py-3">Sin órdenes de compra registradas.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = orders
+      .map((o) => {
+        const isPending = o.estado !== 'R';
+        const itemsTxt = (o.items || [])
+          .map((i) => `${escapeHtml(i.productoCodigo)} × ${i.cantidad}`)
+          .join(', ');
+        const lotesTxt = (o.lotes || [])
+          .map((l) => `Lote #${l.lotNumero} (Saldo: ${l.saldo})`)
+          .join(', ');
+        return `
+        <tr>
+          <td><strong>${escapeHtml(o.codigo)}</strong></td>
+          <td>${escapeHtml(o.proveedorNombre)}</td>
+          <td><small>${itemsTxt}</small></td>
+          <td><span class="badge ${o.estado === 'R' ? 'bg-success' : 'bg-warning text-dark'}">${escapeHtml(o.estadoLabel)}</span></td>
+          <td class="text-end fw-bold">$${Number(o.monto).toFixed(2)}</td>
+          <td class="text-end">
+            ${
+              isPending
+                ? `<button type="button" class="btn btn-sm btn-coral btn-receive-oc" data-id="${o.numero}">
+                    <i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Recibir en Bodega
+                  </button>`
+                : `<small class="text-success fw-bold">${lotesTxt || 'Ingresado en BOD1'}</small>`
+            }
+          </td>
+        </tr>`;
+      })
+      .join('');
+
+    tbody.querySelectorAll('.btn-receive-oc').forEach((btn) =>
+      btn.addEventListener('click', () => onReceive(btn.getAttribute('data-id')))
+    );
+  },
+
+  renderKardexTable(tbody, movements) {
+    if (!tbody) return;
+    if (!movements || movements.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="8" class="text-center text-muted py-3">Sin movimientos Kardex registrados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = movements
+      .map((m) => {
+        const isIng = m.transaccionTipo === 'I';
+        const docRef = m.facturaCodigo
+          ? `Venta ${escapeHtml(m.facturaCodigo)}`
+          : m.ordenCompraNumero
+            ? `Compra OC-${String(m.ordenCompraNumero).padStart(4, '0')}`
+            : 'Ajuste';
+        return `
+        <tr>
+          <td><strong>#${m.numero}</strong></td>
+          <td><small>${new Date(m.fecha).toLocaleString('es-EC')}</small></td>
+          <td><code>${escapeHtml(m.productoCodigo)}</code> <small>${escapeHtml(m.productoNombre)}</small></td>
+          <td>
+            <span class="badge ${isIng ? 'bg-success' : 'bg-danger'}">
+              ${escapeHtml(m.transaccionCodigo)} (${isIng ? 'INGRESO' : 'EGRESO'})
+            </span>
+          </td>
+          <td>${escapeHtml(m.bodCodigo)}</td>
+          <td>${m.loteNumero ? `<code>Lote #${m.loteNumero}</code>` : '—'}</td>
+          <td><small>${docRef}</small></td>
+          <td class="text-end fw-bold ${isIng ? 'text-success' : 'text-danger'}">${isIng ? '+' : '-'}${m.cantidad}</td>
+        </tr>`;
+      })
+      .join('');
+  },
+
   renderDatabaseTable(headEl, bodyEl, tabName, tablesData, { onOrderStatusChange }) {
     if (!headEl || !bodyEl) return;
 

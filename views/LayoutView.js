@@ -1,6 +1,13 @@
 /**
  * LayoutView - Utilidades globales de UI, escape XSS, Toast accesible y barra de sesión
  */
+export function getBasePath() {
+  if (typeof window !== 'undefined' && window.location.pathname.includes('/admin/')) {
+    return '../';
+  }
+  return '';
+}
+
 export function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/[&<>'"]/g, (tag) => ({
@@ -67,12 +74,15 @@ export const LayoutView = {
 
     const cartLi = navList.querySelector('.cart-nav-btn')?.closest('li');
 
+    const base = getBasePath();
     if (user && (user.role === 'admin' || user.roles?.includes('admin'))) {
       const adminLi = document.createElement('li');
       adminLi.className = 'nav-item dynamic-auth-item';
-      const isCurrent = window.location.pathname.endsWith('admin.html');
+      const isCurrent =
+        window.location.pathname.endsWith('admin.html') ||
+        window.location.pathname.includes('/admin/');
       adminLi.innerHTML = `
-        <a class="nav-link admin-nav-link ${isCurrent ? 'active' : ''}" href="admin.html" ${isCurrent ? 'aria-current="page"' : ''}>
+        <a class="nav-link admin-nav-link ${isCurrent ? 'active' : ''}" href="${base}admin.html" ${isCurrent ? 'aria-current="page"' : ''}>
           <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>Admin
         </a>
       `;
@@ -85,7 +95,7 @@ export const LayoutView = {
 
     if (!user) {
       authLi.innerHTML = `
-        <a class="auth-nav-pill" href="login.html" aria-label="Iniciar sesión o registrarse">
+        <a class="auth-nav-pill" href="${base}login.html" aria-label="Iniciar sesión o registrarse">
           <i class="bi bi-person-circle" aria-hidden="true"></i>
           <span>Ingresar</span>
         </a>
@@ -102,8 +112,8 @@ export const LayoutView = {
           <ul class="dropdown-menu dropdown-menu-end shadow-sm">
             <li><span class="dropdown-item-text small text-muted">${escapeHtml(user.email)}</span></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="login.html"><i class="bi bi-bag-check me-2" aria-hidden="true"></i>Mi Cuenta y Pedidos</a></li>
-            ${user.role === 'admin' ? '<li><a class="dropdown-item fw-bold" style="color:var(--coral);" href="admin.html"><i class="bi bi-gear-fill me-2" aria-hidden="true"></i>Panel Admin</a></li>' : ''}
+            <li><a class="dropdown-item" href="${base}login.html"><i class="bi bi-bag-check me-2" aria-hidden="true"></i>Mi Cuenta y Pedidos</a></li>
+            ${user.role === 'admin' ? `<li><a class="dropdown-item fw-bold" style="color:var(--coral);" href="${base}admin.html"><i class="bi bi-gear-fill me-2" aria-hidden="true"></i>Panel Admin</a></li>` : ''}
             <li><hr class="dropdown-divider"></li>
             <li><button type="button" class="dropdown-item text-danger" id="btnNavLogout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar Sesión</button></li>
           </ul>

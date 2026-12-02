@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   let tablesCache = null;
+  let schemaCache = null;
   let currentTab = 'pedidos';
   let editingProductCode = null;
   let lastModalTrigger = null;
@@ -28,14 +29,57 @@ document.addEventListener('DOMContentLoaded', async () => {
   const productModalEl = document.getElementById('adminProductModal');
   const productForm = document.getElementById('adminProductForm');
   const productModalAlert = document.getElementById('adminProductAlert');
+  const directoryContainer = document.getElementById('admin35ScreensDirectory');
+  const directorySearch = document.getElementById('screenDirectorySearch');
+  const poForm = document.getElementById('purchaseOrderForm');
+  const poOrdersBody = document.getElementById('purchaseOrdersBody');
+  const kardexBody = document.getElementById('kardexTraceBody');
+  const kardexFilter = document.getElementById('kardexProductFilter');
+
+  async function loadKardexOnly() {
+    const selectedProd = kardexFilter?.value || 'ALL';
+    const movements = await AdminModel.getKardex(selectedProd);
+    AdminView.renderKardexTable(kardexBody, movements);
+  }
 
   async function loadDashboard() {
     try {
-      tablesCache = await AdminModel.getAllTables();
+      const [tables, schema, fullProducts, purchases, providersData, kardexRows] = await Promise.all([
+        AdminModel.getAllTables(),
+        AdminModel.getSchema(),
+        ProductModel.getAllFull({ onlyStock: false }),
+        AdminModel.getPurchases(),
+        AdminModel.listEntity('proveedor'),
+        AdminModel.getKardex(kardexFilter?.value || 'ALL'),
+      ]);
+
+      tablesCache = tables;
+      schemaCache = schema;
       AdminView.renderStats(tablesCache);
 
-      // Obtener catálogo completo sin límite fijo de 100 productos
-      const fullProducts = await ProductModel.getAllFull({ onlyStock: false });
+      const stat35 = document.getElementById('statTables35');
+      if (stat35) stat35.textContent = schema.totalTables || 35;
+
+      AdminView.renderDirectory35Tables(
+        directoryContainer,
+        schemaCache,
+        directorySearch?.value || ''
+      );
+
+      AdminView.renderPurchaseFlowSelects(providersData.rows, fullProducts);
+      AdminView.renderPurchaseOrders(poOrdersBody, purchases, {
+        onReceive: async (ocId) => {
+          try {
+            const res = await AdminModel.receivePurchase(ocId, 'BOD1');
+            LayoutView.showToast(`Orden ${res.codigo} ingresada a Bodega BOD1 (+Lote y +Kardex ING).`);
+            loadDashboard();
+          } catch (err) {
+            LayoutView.showToast(err.message, 'error');
+          }
+        },
+      });
+      AdminView.renderKardexTable(kardexBody, kardexRows);
+
       AdminView.renderProductsCrudTable(productsCrudBody, fullProducts, {
         onEdit: (codigo) => openEditModal(fullProducts.find((p) => p.codigo === codigo)),
         onDelete: (codigo) => handleDeleteProduct(codigo),
@@ -50,6 +94,46 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
   }
+
+  directorySearch?.addEventListener('input', () => {
+    AdminView.renderDirectory35Tables(
+      directoryContainer,
+      schemaCache,
+      directorySearch.value
+    );
+  });
+
+  kardexFilter?.addEventListener('change', () => {
+    loadKardexOnly().catch((err) => LayoutView.showToast(err.message, 'error'));
+  });
+
+  document.getElementById('poProducto')?.addEventListener('change', (e) => {
+    const opt = e.target.selectedOptions?.[0];
+    const costInput = document.getElementById('poCosto');
+    if (opt && costInput && opt.dataset.cost) {
+      costInput.value = opt.dataset.cost;
+    }
+  });
+
+  poForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const prvCiRuc = document.getElementById('poProveedor')?.value;
+    const productoId = document.getElementById('poProducto')?.value;
+    const cantidad = parseFloat(document.getElementById('poCantidad')?.value);
+    const costoRaw = document.getElementById('poCosto')?.value;
+    const costoUnitario = costoRaw ? parseFloat(costoRaw) : undefined;
+
+    try {
+      const created = await AdminModel.createPurchase({
+        prvCiRuc,
+        items: [{ productoId, cantidad, costoUnitario }],
+      });
+      LayoutView.showToast(`Orden ${created.codigo} creada en estado PENDIENTE.`);
+      loadDashboard();
+    } catch (err) {
+      LayoutView.showToast(err.message, 'error');
+    }
+  });
 
   function renderActiveTab() {
     if (!tablesCache) return;
