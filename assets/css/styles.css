@@ -1173,8 +1173,16 @@ h4 {
   cursor: not-allowed;
 }
 
-.location-option-btn.active {
+.location-option-btn.active,
+.location-option-btn.active:hover,
+.location-option-btn.active:focus {
   background-color: var(--navy);
   border-color: var(--navy);
   color: #ffffff;
+}
+
+.location-option-btn.active .text-muted,
+.location-option-btn.active .small,
+.location-option-btn.active strong {
+  color: #ffffff !important;
 }

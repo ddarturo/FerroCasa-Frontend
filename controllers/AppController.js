@@ -112,6 +112,16 @@ export const AppController = {
             ? btnStore === store?.codigo && btnCity === city
             : btnCity === city;
           btn.classList.toggle('active', Boolean(isMatch));
+          const subText = btn.querySelector('.small');
+          if (subText) {
+            subText.classList.toggle('text-light', Boolean(isMatch));
+            subText.classList.toggle('text-muted', !isMatch);
+          }
+          const badge = btn.querySelector('.badge');
+          if (badge) {
+            badge.className = `badge ${isMatch ? 'bg-light text-dark' : btnStore ? 'bg-success-subtle text-success' : 'bg-info-subtle text-dark'}`;
+            badge.textContent = isMatch ? 'Activa' : btnStore ? '24h' : 'Envío';
+          }
         });
       }
     };
