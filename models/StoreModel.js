@@ -68,6 +68,15 @@ const DEFAULT_STORES = [
 
 let cachedStores = [...DEFAULT_STORES];
 
+const DEFAULT_CITIES = [
+  { codigo: 'UIO', nombre: 'Quito, Pichincha', provinciaCodigo: 'PI', provincia: 'Pichincha', tiempoEntregaHoras: 24 },
+  { codigo: 'GYE', nombre: 'Guayaquil, Guayas', provinciaCodigo: 'GU', provincia: 'Guayas', tiempoEntregaHoras: 24 },
+  { codigo: 'CUE', nombre: 'Cuenca, Azuay', provinciaCodigo: 'AZ', provincia: 'Azuay', tiempoEntregaHoras: 48 },
+  { codigo: 'AMB', nombre: 'Ambato, Tungurahua', provinciaCodigo: 'TU', provincia: 'Tungurahua', tiempoEntregaHoras: 24 },
+];
+
+let cachedCities = [...DEFAULT_CITIES];
+
 function normalizeText(value) {
   return String(value || '')
     .normalize('NFD')
@@ -77,11 +86,15 @@ function normalizeText(value) {
 }
 
 /**
- * StoreModel - Persistencia y catálogo de tiendas/sucursales activas para retiro y ubicación
+ * StoreModel - Persistencia y catálogo de tiendas/sucursales y ciudades activas
  */
 export const StoreModel = {
   getDefaultStores() {
     return [...cachedStores];
+  },
+
+  getDefaultCities() {
+    return [...cachedCities];
   },
 
   async fetchStores() {
@@ -95,6 +108,19 @@ export const StoreModel = {
       // Fallback silencioso a sucursales predeterminadas si la API no está disponible aún
     }
     return [...cachedStores];
+  },
+
+  async fetchCities() {
+    try {
+      const res = await apiRequest('/ciudades');
+      if (Array.isArray(res?.data) && res.data.length > 0) {
+        cachedCities = res.data;
+        return [...cachedCities];
+      }
+    } catch {
+      // Fallback silencioso a ciudades predeterminadas si la API no está disponible aún
+    }
+    return [...cachedCities];
   },
 
   findStoreByCode(code, stores = cachedStores) {
@@ -152,7 +178,7 @@ export const StoreModel = {
 
     const chosenCity = city && !codigo ? city : resolved.ciudad;
     localStorage.setItem(CITY_STORAGE_KEY, chosenCity);
-    localStorage.setItem(STORE_STORAGE_KEY, JSON.stringify({ ...resolved, ciudad: chosenCity }));
+    localStorage.setItem(STORE_STORAGE_KEY, JSON.stringify(resolved));
     window.dispatchEvent(new CustomEvent('storeUpdated', { detail: { store: resolved, city: chosenCity } }));
     return resolved;
   },

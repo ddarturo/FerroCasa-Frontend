@@ -63,6 +63,37 @@ export const CheckoutView = {
     }
   },
 
+  populateCities(cities, preferredCity = '') {
+    const citySelect = document.getElementById('shippingCity');
+    if (!citySelect || !Array.isArray(cities) || cities.length === 0) return;
+
+    const currentVal = preferredCity || citySelect.value || 'Quito';
+    const seen = new Set();
+    const options = [];
+
+    cities.forEach((c) => {
+      const fullName = String(c.nombre || '').trim();
+      if (!fullName) return;
+      const shortVal = fullName.split(',')[0].trim() || fullName;
+      if (seen.has(shortVal.toLowerCase())) return;
+      seen.add(shortVal.toLowerCase());
+      options.push({
+        value: shortVal,
+        label: c.provincia && !fullName.includes(c.provincia) ? `${fullName} (${c.provincia})` : fullName,
+      });
+    });
+
+    if (!seen.has('santo domingo')) {
+      options.push({ value: 'Santo Domingo', label: 'Santo Domingo' });
+    }
+
+    citySelect.innerHTML = options
+      .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+      .join('');
+
+    this.setCitySelection(currentVal);
+  },
+
   setCitySelection(cityStr) {
     const citySelect = document.getElementById('shippingCity');
     if (!citySelect || !cityStr) return;

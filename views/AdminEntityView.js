@@ -1,4 +1,4 @@
-import { escapeHtml, getBasePath } from './LayoutView.js';
+import { escapeHtml, getBasePath, renderTablePagination } from './LayoutView.js';
 
 /**
  * AdminEntityView - Renderizado dinámico WCAG 2.2 AA para cualquiera de las 35 pantallas CRUD
@@ -65,7 +65,13 @@ export const AdminEntityView = {
     return escapeHtml(str);
   },
 
-  renderTable(headEl, bodyEl, meta, rows, { onEdit, onDelete }) {
+  renderTable(
+    headEl,
+    bodyEl,
+    meta,
+    rows,
+    { onEdit, onDelete, page = 1, pageSize = 15, paginationEl = null, onPageChange = null }
+  ) {
     if (!headEl || !bodyEl) return;
     const visibleFields = meta.fields.filter((f) => !f.hideInTable);
 
@@ -78,10 +84,15 @@ export const AdminEntityView = {
 
     if (!rows || rows.length === 0) {
       bodyEl.innerHTML = `<tr><td colspan="${visibleFields.length + 1}" class="text-center py-4 text-muted">No existen registros en <code>${escapeHtml(meta.key)}</code>.</td></tr>`;
+      if (paginationEl) renderTablePagination(paginationEl, { totalItems: 0 });
       return;
     }
 
-    bodyEl.innerHTML = rows
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+    const slice = rows.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+    bodyEl.innerHTML = slice
       .map(
         (row) => `
       <tr>
@@ -109,6 +120,16 @@ export const AdminEntityView = {
     bodyEl.querySelectorAll('.btn-entity-del').forEach((btn) =>
       btn.addEventListener('click', () => onDelete(btn.getAttribute('data-pk')))
     );
+
+    if (paginationEl && onPageChange) {
+      renderTablePagination(paginationEl, {
+        page: safePage,
+        pageSize,
+        totalItems: rows.length,
+        itemLabel: meta.label,
+        onPageChange,
+      });
+    }
   },
 
   renderModalForm(container, meta, fkOptions, editingRow = null) {

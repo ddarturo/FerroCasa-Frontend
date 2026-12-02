@@ -17,14 +17,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   let tablesCache = null;
   let schemaCache = null;
+  let productsCache = [];
+  let purchasesCache = [];
+  let kardexCache = [];
   let currentTab = 'pedidos';
+  let productsPage = 1;
+  let dbTabPage = 1;
+  let poPage = 1;
+  let kardexPage = 1;
   let editingProductCode = null;
   let lastModalTrigger = null;
 
   const productsCrudBody = document.getElementById('adminProductsBody');
+  const productsSearchInput = document.getElementById('adminProductsSearch');
+  const productsPaginationEl = document.getElementById('adminProductsPagination');
   const dbTableHead = document.getElementById('adminDbTableHead');
   const dbTableBody = document.getElementById('adminDbTableBody');
   const dbTablePanel = document.getElementById('adminDbTablePanel');
+  const dbPaginationEl = document.getElementById('adminDbPagination');
   const dbTablist = document.querySelector('[role="tablist"][aria-label="Tablas de la base de datos"]');
   const productModalEl = document.getElementById('adminProductModal');
   const productForm = document.getElementById('adminProductForm');
@@ -33,13 +43,73 @@ document.addEventListener('DOMContentLoaded', async () => {
   const directorySearch = document.getElementById('screenDirectorySearch');
   const poForm = document.getElementById('purchaseOrderForm');
   const poOrdersBody = document.getElementById('purchaseOrdersBody');
+  const poPaginationEl = document.getElementById('poPagination');
   const kardexBody = document.getElementById('kardexTraceBody');
+  const kardexPaginationEl = document.getElementById('kardexPagination');
   const kardexFilter = document.getElementById('kardexProductFilter');
+
+  function renderProductsSection() {
+    const q = (productsSearchInput?.value || '').trim().toLowerCase();
+    const filtered = q
+      ? productsCache.filter(
+          (p) =>
+            String(p.codigo || '').toLowerCase().includes(q) ||
+            String(p.nombre || '').toLowerCase().includes(q) ||
+            String(p.categoria || '').toLowerCase().includes(q)
+        )
+      : productsCache;
+
+    AdminView.renderProductsCrudTable(productsCrudBody, filtered, {
+      onEdit: (codigo) => openEditModal(productsCache.find((p) => p.codigo === codigo)),
+      onDelete: (codigo) => handleDeleteProduct(codigo),
+      page: productsPage,
+      pageSize: 10,
+      paginationEl: productsPaginationEl,
+      onPageChange: (nextPage) => {
+        productsPage = nextPage;
+        renderProductsSection();
+      },
+    });
+  }
+
+  function renderPurchasesSection() {
+    AdminView.renderPurchaseOrders(poOrdersBody, purchasesCache, {
+      onReceive: async (ocId) => {
+        try {
+          const res = await AdminModel.receivePurchase(ocId, 'BOD1');
+          LayoutView.showToast(`Orden ${res.codigo} ingresada a Bodega BOD1 (+Lote y +Kardex ING).`);
+          loadDashboard();
+        } catch (err) {
+          LayoutView.showToast(err.message, 'error');
+        }
+      },
+      page: poPage,
+      pageSize: 8,
+      paginationEl: poPaginationEl,
+      onPageChange: (nextPage) => {
+        poPage = nextPage;
+        renderPurchasesSection();
+      },
+    });
+  }
+
+  function renderKardexSection() {
+    AdminView.renderKardexTable(kardexBody, kardexCache, {
+      page: kardexPage,
+      pageSize: 10,
+      paginationEl: kardexPaginationEl,
+      onPageChange: (nextPage) => {
+        kardexPage = nextPage;
+        renderKardexSection();
+      },
+    });
+  }
 
   async function loadKardexOnly() {
     const selectedProd = kardexFilter?.value || 'ALL';
-    const movements = await AdminModel.getKardex(selectedProd);
-    AdminView.renderKardexTable(kardexBody, movements);
+    kardexCache = await AdminModel.getKardex(selectedProd);
+    kardexPage = 1;
+    renderKardexSection();
   }
 
   async function loadDashboard() {
@@ -55,6 +125,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       tablesCache = tables;
       schemaCache = schema;
+      productsCache = fullProducts || [];
+      purchasesCache = purchases || [];
+      kardexCache = kardexRows || [];
+
       AdminView.renderStats(tablesCache);
 
       const stat35 = document.getElementById('statTables35');
@@ -66,25 +140,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         directorySearch?.value || ''
       );
 
-      AdminView.renderPurchaseFlowSelects(providersData.rows, fullProducts);
-      AdminView.renderPurchaseOrders(poOrdersBody, purchases, {
-        onReceive: async (ocId) => {
-          try {
-            const res = await AdminModel.receivePurchase(ocId, 'BOD1');
-            LayoutView.showToast(`Orden ${res.codigo} ingresada a Bodega BOD1 (+Lote y +Kardex ING).`);
-            loadDashboard();
-          } catch (err) {
-            LayoutView.showToast(err.message, 'error');
-          }
-        },
-      });
-      AdminView.renderKardexTable(kardexBody, kardexRows);
-
-      AdminView.renderProductsCrudTable(productsCrudBody, fullProducts, {
-        onEdit: (codigo) => openEditModal(fullProducts.find((p) => p.codigo === codigo)),
-        onDelete: (codigo) => handleDeleteProduct(codigo),
-      });
-
+      AdminView.renderPurchaseFlowSelects(providersData.rows, productsCache);
+      renderPurchasesSection();
+      renderKardexSection();
+      renderProductsSection();
       renderActiveTab();
     } catch (err) {
       if (err.status === 403 || err.status === 401) {
@@ -94,6 +153,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
   }
+
+  productsSearchInput?.addEventListener('input', () => {
+    productsPage = 1;
+    renderProductsSection();
+  });
 
   directorySearch?.addEventListener('input', () => {
     AdminView.renderDirectory35Tables(
@@ -146,6 +210,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (err) {
           LayoutView.showToast(err.message, 'error');
         }
+      },
+      page: dbTabPage,
+      pageSize: 10,
+      paginationEl: dbPaginationEl,
+      onPageChange: (nextPage) => {
+        dbTabPage = nextPage;
+        renderActiveTab();
       },
     });
   }
@@ -249,6 +320,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         dbTablePanel.setAttribute('aria-labelledby', btn.id);
       }
       currentTab = btn.getAttribute('data-table');
+      dbTabPage = 1;
       renderActiveTab();
     });
   }

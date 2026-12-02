@@ -31,8 +31,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentMeta = null;
   let currentRows = [];
   let currentFkOptions = {};
+  let currentPage = 1;
   let editingPk = null;
   let lastTrigger = null;
+
+  const ensurePaginationFooter = () => {
+    let footer = document.getElementById('entityTablePagination');
+    if (!footer) {
+      const card = bodyEl?.closest('.card');
+      if (card) {
+        footer = document.createElement('div');
+        footer.id = 'entityTablePagination';
+        footer.className =
+          'card-footer bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2';
+        footer.style.display = 'none';
+        card.appendChild(footer);
+      }
+    }
+    return footer;
+  };
 
   async function loadScreen() {
     try {
@@ -66,6 +83,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     AdminEntityView.renderTable(headEl, bodyEl, currentMeta, filtered, {
       onEdit: (pk) => openModal(currentRows.find((r) => String(r.__pk) === String(pk))),
       onDelete: (pk) => handleDelete(pk),
+      page: currentPage,
+      pageSize: 15,
+      paginationEl: ensurePaginationFooter(),
+      onPageChange: (nextPage) => {
+        currentPage = nextPage;
+        renderFilteredRows();
+      },
     });
   }
 
@@ -89,7 +113,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   btnNew?.addEventListener('click', () => openModal(null));
-  searchInput?.addEventListener('input', renderFilteredRows);
+  searchInput?.addEventListener('input', () => {
+    currentPage = 1;
+    renderFilteredRows();
+  });
 
   switcher?.addEventListener('change', () => {
     const target = switcher.value;

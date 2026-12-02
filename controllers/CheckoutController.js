@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const user = AuthModel.getUser();
   let stores = StoreModel.getDefaultStores();
+  let cities = StoreModel.getDefaultCities();
   let selectedStore = StoreModel.getSelectedStore(stores);
   const deliverySelect = document.getElementById('deliveryType');
   const pickupSelect = document.getElementById('pickupStore');
@@ -40,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   refreshSummary();
   CheckoutView.prefillUser(user);
-  CheckoutView.setCitySelection(selectedStore?.ciudad || StoreModel.getSelectedCity());
+  CheckoutView.populateCities(cities, StoreModel.getSelectedCity() || selectedStore?.ciudad);
   CheckoutView.populatePickupStores(stores, selectedStore?.codigo);
 
   const savedDelivery = {
@@ -94,14 +95,23 @@ document.addEventListener('DOMContentLoaded', () => {
   // Aplicar inicialmente si RETIRO_TIENDA ya estuviera activo
   syncDeliveryMode();
 
-  StoreModel.fetchStores().then((liveStores) => {
+  Promise.all([StoreModel.fetchStores(), StoreModel.fetchCities()]).then(([liveStores, liveCities]) => {
     if (Array.isArray(liveStores) && liveStores.length > 0) {
       stores = liveStores;
-      selectedStore = StoreModel.getSelectedStore(stores);
-      CheckoutView.populatePickupStores(stores, selectedStore?.codigo);
-      if (getDeliveryType() === 'RETIRO_TIENDA') {
-        syncDeliveryMode();
-      }
+    }
+    if (Array.isArray(liveCities) && liveCities.length > 0) {
+      cities = liveCities;
+      CheckoutView.populateCities(
+        cities,
+        getDeliveryType() === 'RETIRO_TIENDA'
+          ? selectedStore?.ciudad
+          : document.getElementById('shippingCity')?.value || StoreModel.getSelectedCity()
+      );
+    }
+    selectedStore = StoreModel.getSelectedStore(stores);
+    CheckoutView.populatePickupStores(stores, selectedStore?.codigo);
+    if (getDeliveryType() === 'RETIRO_TIENDA') {
+      syncDeliveryMode();
     }
   });
 

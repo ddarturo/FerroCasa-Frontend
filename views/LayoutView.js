@@ -19,6 +19,68 @@ export function escapeHtml(str) {
   })[tag] || tag);
 }
 
+/**
+ * Renderiza barra de paginación reutilizable (WCAG 2.2 AA) debajo de tablas administrativas
+ */
+export function renderTablePagination(
+  containerEl,
+  { page = 1, pageSize = 10, totalItems = 0, itemLabel = 'registros', onPageChange }
+) {
+  if (!containerEl) return;
+  if (!totalItems || totalItems <= 0) {
+    containerEl.innerHTML = '';
+    containerEl.style.display = 'none';
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const startIdx = (safePage - 1) * pageSize + 1;
+  const endIdx = Math.min(totalItems, safePage * pageSize);
+
+  const pages = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (safePage > 3) pages.push('...');
+    for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) {
+      pages.push(i);
+    }
+    if (safePage < totalPages - 2) pages.push('...');
+    pages.push(totalPages);
+  }
+
+  containerEl.style.display = 'flex';
+  containerEl.innerHTML = `
+    <small class="text-muted">Mostrando <strong>${startIdx}–${endIdx}</strong> de <strong>${totalItems}</strong> ${escapeHtml(itemLabel)}</small>
+    ${
+      totalPages > 1
+        ? `<nav aria-label="Paginación de ${escapeHtml(itemLabel)}" class="d-flex align-items-center gap-1 flex-wrap">
+            <button type="button" class="p-btn btn-sm" data-page="${safePage - 1}" ${safePage <= 1 ? 'disabled' : ''} aria-label="Página anterior">&laquo;</button>
+            ${pages
+              .map((p) =>
+                p === '...'
+                  ? '<span class="px-1 text-muted small">…</span>'
+                  : `<button type="button" class="p-btn btn-sm ${p === safePage ? 'active' : ''}" data-page="${p}" ${p === safePage ? 'aria-current="page"' : ''}>${p}</button>`
+              )
+              .join('')}
+            <button type="button" class="p-btn btn-sm" data-page="${safePage + 1}" ${safePage >= totalPages ? 'disabled' : ''} aria-label="Página siguiente">&raquo;</button>
+          </nav>`
+        : ''
+    }
+  `;
+
+  containerEl.querySelectorAll('button[data-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = parseInt(btn.getAttribute('data-page'), 10);
+      if (!Number.isNaN(target) && target >= 1 && target <= totalPages && target !== safePage) {
+        onPageChange(target);
+      }
+    });
+  });
+}
+
 export const LayoutView = {
   showToast(message, type = 'info') {
     let container = document.getElementById('toastContainer');

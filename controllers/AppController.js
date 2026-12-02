@@ -89,8 +89,10 @@ export const AppController = {
     const locTrigger = document.getElementById('currentLocationBtn');
 
     const syncUiWithStore = (store) => {
-      const city = store?.ciudad || StoreModel.getSelectedCity();
-      LayoutView.updateLocationLabel(city, store?.descripcion || '');
+      const city = StoreModel.getSelectedCity() || store?.ciudad;
+      const storeMatchesCity =
+        store && store.ciudad.split(',')[0].trim().toLowerCase() === city.split(',')[0].trim().toLowerCase();
+      LayoutView.updateLocationLabel(city, storeMatchesCity ? store.descripcion : '');
 
       document.querySelectorAll('[data-select-store]').forEach((btn) => {
         const code = btn.getAttribute('data-select-store');
@@ -107,7 +109,7 @@ export const AppController = {
           const btnStore = btn.getAttribute('data-store');
           const btnCity = btn.getAttribute('data-city');
           const isMatch = btnStore
-            ? btnStore === store?.codigo
+            ? btnStore === store?.codigo && btnCity === city
             : btnCity === city;
           btn.classList.toggle('active', Boolean(isMatch));
         });
@@ -115,6 +117,7 @@ export const AppController = {
     };
 
     let stores = StoreModel.getDefaultStores();
+    let cities = StoreModel.getDefaultCities();
     syncUiWithStore(StoreModel.getSelectedStore(stores));
 
     const bindStoreButtons = () => {
@@ -136,9 +139,11 @@ export const AppController = {
       const listGroup = locModal.querySelector('.list-group');
       if (!listGroup) return;
       const activeStore = StoreModel.getSelectedStore(stores);
-      listGroup.innerHTML = stores
+      const activeCity = StoreModel.getSelectedCity();
+
+      const storeButtonsHtml = stores
         .map((s) => {
-          const isActive = activeStore?.codigo === s.codigo;
+          const isActive = activeStore?.codigo === s.codigo && activeCity === s.ciudad;
           return `
             <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn ${isActive ? 'active' : ''}" data-city="${escapeHtml(s.ciudad)}" data-store="${escapeHtml(s.codigo)}">
               <div class="d-flex justify-content-between align-items-center gap-2">
@@ -152,6 +157,32 @@ export const AppController = {
           `;
         })
         .join('');
+
+      const coveredCityCodes = new Set(stores.map((s) => String(s.ciudadCodigo || '').toUpperCase()));
+      const coveredCityNames = new Set(stores.map((s) => String(s.ciudad || '').split(',')[0].trim().toLowerCase()));
+      const extraCitiesHtml = (cities || [])
+        .filter((c) => {
+          const code = String(c.codigo || '').toUpperCase();
+          const first = String(c.nombre || '').split(',')[0].trim().toLowerCase();
+          return !coveredCityCodes.has(code) && !coveredCityNames.has(first);
+        })
+        .map((c) => {
+          const isActive = activeCity.toLowerCase() === String(c.nombre || '').toLowerCase();
+          return `
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn ${isActive ? 'active' : ''}" data-city="${escapeHtml(c.nombre)}" data-store="">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <strong>${escapeHtml(c.nombre)}</strong>${c.provincia ? ` · ${escapeHtml(c.provincia)}` : ''}
+                  <div class="small ${isActive ? 'text-light' : 'text-muted'}">Cobertura de envío a domicilio (${c.tiempoEntregaHoras || 24}h)</div>
+                </div>
+                <span class="badge ${isActive ? 'bg-light text-dark' : 'bg-info-subtle text-dark'}">${isActive ? 'Activa' : 'Envío'}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      listGroup.innerHTML = storeButtonsHtml + extraCitiesHtml;
     };
 
     if (locModal) {
@@ -167,7 +198,7 @@ export const AppController = {
         const btn = e.target.closest('.location-option-btn');
         if (!btn) return;
         const selectedCity = btn.getAttribute('data-city');
-        const selectedCode = btn.getAttribute('data-store');
+        const selectedCode = btn.getAttribute('data-store') || null;
         const chosen = StoreModel.setSelectedStore(
           { codigo: selectedCode, city: selectedCity },
           stores
@@ -178,18 +209,21 @@ export const AppController = {
           const instance = window.bootstrap.Modal.getInstance(locModal);
           if (instance) instance.hide();
         }
-        LayoutView.showToast(`Ubicación y tienda actualizadas: ${chosen.descripcion} (${chosen.ciudad})`);
+        LayoutView.showToast(
+          selectedCode
+            ? `Ubicación y tienda actualizadas: ${chosen.descripcion} (${selectedCity})`
+            : `Ciudad de entrega actualizada: ${selectedCity}`
+        );
       });
     }
 
-    StoreModel.fetchStores().then((liveStores) => {
-      if (Array.isArray(liveStores) && liveStores.length > 0) {
-        stores = liveStores;
-        if (locModal && !locModal.classList.contains('show')) {
-          renderLocationOptions();
-        }
-        syncUiWithStore(StoreModel.getSelectedStore(stores));
+    Promise.all([StoreModel.fetchStores(), StoreModel.fetchCities()]).then(([liveStores, liveCities]) => {
+      if (Array.isArray(liveStores) && liveStores.length > 0) stores = liveStores;
+      if (Array.isArray(liveCities) && liveCities.length > 0) cities = liveCities;
+      if (locModal && !locModal.classList.contains('show')) {
+        renderLocationOptions();
       }
+      syncUiWithStore(StoreModel.getSelectedStore(stores));
     });
   },
 

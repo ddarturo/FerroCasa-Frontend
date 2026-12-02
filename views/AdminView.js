@@ -1,4 +1,4 @@
-import { escapeHtml } from './LayoutView.js';
+import { escapeHtml, renderTablePagination } from './LayoutView.js';
 
 /**
  * AdminView - Renderizado de métricas, CRUD de productos y visor de todas las tablas
@@ -33,14 +33,23 @@ export const AdminView = {
     document.getElementById('statRevenue').textContent = `$${revenue.toFixed(2)}`;
   },
 
-  renderProductsCrudTable(tbody, productos, { onEdit, onDelete }) {
+  renderProductsCrudTable(
+    tbody,
+    productos,
+    { onEdit, onDelete, page = 1, pageSize = 10, paginationEl = null, onPageChange = null }
+  ) {
     if (!tbody) return;
     if (!productos || productos.length === 0) {
       tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No hay productos registrados.</td></tr>';
+      if (paginationEl) renderTablePagination(paginationEl, { totalItems: 0 });
       return;
     }
 
-    tbody.innerHTML = productos
+    const totalPages = Math.max(1, Math.ceil(productos.length / pageSize));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+    const slice = productos.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+    tbody.innerHTML = slice
       .map(
         (p) => `
       <tr>
@@ -68,6 +77,16 @@ export const AdminView = {
     tbody.querySelectorAll('.btn-del-prod').forEach((btn) =>
       btn.addEventListener('click', () => onDelete(btn.getAttribute('data-id')))
     );
+
+    if (paginationEl && onPageChange) {
+      renderTablePagination(paginationEl, {
+        page: safePage,
+        pageSize,
+        totalItems: productos.length,
+        itemLabel: 'productos',
+        onPageChange,
+      });
+    }
   },
 
   renderDirectory35Tables(container, schemaData, query = '') {
@@ -157,15 +176,24 @@ export const AdminView = {
     }
   },
 
-  renderPurchaseOrders(tbody, orders, { onReceive }) {
+  renderPurchaseOrders(
+    tbody,
+    orders,
+    { onReceive, page = 1, pageSize = 8, paginationEl = null, onPageChange = null }
+  ) {
     if (!tbody) return;
     if (!orders || orders.length === 0) {
       tbody.innerHTML =
         '<tr><td colspan="6" class="text-center text-muted py-3">Sin órdenes de compra registradas.</td></tr>';
+      if (paginationEl) renderTablePagination(paginationEl, { totalItems: 0 });
       return;
     }
 
-    tbody.innerHTML = orders
+    const totalPages = Math.max(1, Math.ceil(orders.length / pageSize));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+    const slice = orders.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+    tbody.innerHTML = slice
       .map((o) => {
         const isPending = o.estado !== 'R';
         const itemsTxt = (o.items || [])
@@ -197,17 +225,36 @@ export const AdminView = {
     tbody.querySelectorAll('.btn-receive-oc').forEach((btn) =>
       btn.addEventListener('click', () => onReceive(btn.getAttribute('data-id')))
     );
+
+    if (paginationEl && onPageChange) {
+      renderTablePagination(paginationEl, {
+        page: safePage,
+        pageSize,
+        totalItems: orders.length,
+        itemLabel: 'órdenes de compra',
+        onPageChange,
+      });
+    }
   },
 
-  renderKardexTable(tbody, movements) {
+  renderKardexTable(
+    tbody,
+    movements,
+    { page = 1, pageSize = 10, paginationEl = null, onPageChange = null } = {}
+  ) {
     if (!tbody) return;
     if (!movements || movements.length === 0) {
       tbody.innerHTML =
         '<tr><td colspan="8" class="text-center text-muted py-3">Sin movimientos Kardex registrados.</td></tr>';
+      if (paginationEl) renderTablePagination(paginationEl, { totalItems: 0 });
       return;
     }
 
-    tbody.innerHTML = movements
+    const totalPages = Math.max(1, Math.ceil(movements.length / pageSize));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+    const slice = movements.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+    tbody.innerHTML = slice
       .map((m) => {
         const isIng = m.transaccionTipo === 'I';
         const docRef = m.facturaCodigo
@@ -232,16 +279,47 @@ export const AdminView = {
         </tr>`;
       })
       .join('');
+
+    if (paginationEl && onPageChange) {
+      renderTablePagination(paginationEl, {
+        page: safePage,
+        pageSize,
+        totalItems: movements.length,
+        itemLabel: 'movimientos',
+        onPageChange,
+      });
+    }
   },
 
-  renderDatabaseTable(headEl, bodyEl, tabName, tablesData, { onOrderStatusChange }) {
+  renderDatabaseTable(
+    headEl,
+    bodyEl,
+    tabName,
+    tablesData,
+    { onOrderStatusChange, page = 1, pageSize = 10, paginationEl = null, onPageChange = null }
+  ) {
     if (!headEl || !bodyEl) return;
+
+    const getSlice = (rows, label) => {
+      const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+      const safePage = Math.min(Math.max(1, page), totalPages);
+      if (paginationEl && onPageChange) {
+        renderTablePagination(paginationEl, {
+          page: safePage,
+          pageSize,
+          totalItems: rows.length,
+          itemLabel: label,
+          onPageChange,
+        });
+      }
+      return rows.slice((safePage - 1) * pageSize, safePage * pageSize);
+    };
 
     if (tabName === 'pedidos') {
       headEl.innerHTML = '<tr><th scope="col">N° Pedido</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Pago / Entrega</th><th scope="col">Estado</th><th scope="col" class="text-end">Total</th></tr>';
-      const rows = tablesData.pedidos || [];
-      bodyEl.innerHTML = rows.length
-        ? rows
+      const slice = getSlice(tablesData.pedidos || [], 'pedidos');
+      bodyEl.innerHTML = slice.length
+        ? slice
             .map(
               (o) => `
           <tr>
@@ -270,7 +348,8 @@ export const AdminView = {
 
     if (tabName === 'usuarios') {
       headEl.innerHTML = '<tr><th scope="col">ID</th><th scope="col">Username</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Roles</th><th scope="col">Estado</th></tr>';
-      bodyEl.innerHTML = (tablesData.usuarios || [])
+      const slice = getSlice(tablesData.usuarios || [], 'usuarios');
+      bodyEl.innerHTML = slice
         .map(
           (u) => `
         <tr>
@@ -288,7 +367,8 @@ export const AdminView = {
 
     if (tabName === 'stockBodega') {
       headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Bodega</th><th scope="col">Pasillo</th><th scope="col" class="text-end">Existencia</th></tr>';
-      bodyEl.innerHTML = (tablesData.stockBodega || [])
+      const slice = getSlice(tablesData.stockBodega || [], 'registros de bodega');
+      bodyEl.innerHTML = slice
         .map(
           (s) => `
         <tr>
@@ -305,7 +385,8 @@ export const AdminView = {
 
     if (tabName === 'categorias') {
       headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Estado</th></tr>';
-      bodyEl.innerHTML = (tablesData.categorias || [])
+      const slice = getSlice(tablesData.categorias || [], 'categorías');
+      bodyEl.innerHTML = slice
         .map(
           (c) => `
         <tr>
@@ -321,7 +402,8 @@ export const AdminView = {
 
     if (tabName === 'marcas') {
       headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Marca</th><th scope="col">Garantía (Meses)</th><th scope="col">Estado</th></tr>';
-      bodyEl.innerHTML = (tablesData.marcas || [])
+      const slice = getSlice(tablesData.marcas || [], 'marcas');
+      bodyEl.innerHTML = slice
         .map(
           (m) => `
         <tr>
@@ -337,7 +419,8 @@ export const AdminView = {
 
     if (tabName === 'cupones') {
       headEl.innerHTML = '<tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col">Descuento</th><th scope="col">Estado</th></tr>';
-      bodyEl.innerHTML = (tablesData.cupones || [])
+      const slice = getSlice(tablesData.cupones || [], 'cupones');
+      bodyEl.innerHTML = slice
         .map(
           (c) => `
         <tr>
@@ -353,7 +436,8 @@ export const AdminView = {
 
     if (tabName === 'clientes') {
       headEl.innerHTML = '<tr><th scope="col">Cédula / RUC</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Tipo</th></tr>';
-      bodyEl.innerHTML = (tablesData.clientes || [])
+      const slice = getSlice(tablesData.clientes || [], 'clientes');
+      bodyEl.innerHTML = slice
         .map(
           (c) => `
         <tr>

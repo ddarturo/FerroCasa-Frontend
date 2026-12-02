@@ -67,11 +67,11 @@
     <div class="container">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-          <span class="eyebrow">ADMINISTRACIÓN DE SISTEMA (ROL ADMIN)</span>
+          <span class="eyebrow">GESTIÓN OPERATIVA Y ADMINISTRACIÓN</span>
           <h1 class="h2 mb-0 text-navy">Panel de Control FerroCasa</h1>
         </div>
         <button type="button" class="btn btn-coral" id="btnOpenNewProduct">
-          <i class="bi bi-plus-circle-fill me-2" aria-hidden="true"></i>Nuevo Producto (POST)
+          <i class="bi bi-plus-circle-fill me-2" aria-hidden="true"></i>Nuevo Producto
         </button>
       </div>
 
@@ -103,36 +103,37 @@
         </div>
       </div>
 
-      <!-- Sección 0: Directorio de las 35 Pantallas Administrativas (1 por cada tabla) -->
+      <!-- Sección 0: Directorio de Módulos Operativos y Catálogos (35 entidades) -->
       <section class="card border-0 shadow-sm mb-5" aria-labelledby="dir35Heading">
         <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
             <h2 class="h5 mb-0 text-navy fw-bold" id="dir35Heading">
               <i class="bi bi-grid-3x3-gap-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>
-              Pantallas CRUD Completas — <span id="statTables35">35</span> Tablas de PostgreSQL
+              Módulos Operativos y Catálogos del Sistema
+              <span class="badge bg-navy ms-2" id="statTables35">35</span>
             </h2>
-            <small class="text-muted">Haz clic en cualquier tabla para abrir su pantalla CRUD dedicada (crear, editar y eliminar sin tocar la BD).</small>
+            <small class="text-muted">Administra cualquier catálogo maestro o entidad operativa directamente desde su módulo dedicado.</small>
           </div>
           <div style="min-width: 240px;">
-            <label for="screenDirectorySearch" class="visually-hidden">Filtrar pantallas de tablas</label>
-            <input type="search" class="form-control form-control-sm" id="screenDirectorySearch" placeholder="Buscar tabla (ej. ciudad, proveedor, kardex)...">
+            <label for="screenDirectorySearch" class="visually-hidden">Filtrar módulos administrativos</label>
+            <input type="search" class="form-control form-control-sm" id="screenDirectorySearch" placeholder="Buscar módulo (ej. ciudad, proveedor, kardex)...">
           </div>
         </div>
         <div class="card-body">
           <div class="row" id="admin35ScreensDirectory">
-            <div class="col-12 text-muted small">Cargando las 35 pantallas...</div>
+            <div class="col-12 text-muted small">Cargando módulos del sistema...</div>
           </div>
         </div>
       </section>
 
-      <!-- Sección 0B: Flujo Completo Orden de Compra -> Bodega (Lote + Kardex ING) -> Venta (Kardex VTA) -->
-      <section class="card border-0 shadow-sm mb-5" aria-labelledby="flowHeading">
+      <!-- Sección 1: Orden de Compra -->
+      <section class="card border-0 shadow-sm mb-5" id="purchaseSection" aria-labelledby="flowHeading">
         <div class="card-header bg-white py-3">
           <h2 class="h5 mb-1 text-navy fw-bold" id="flowHeading">
-            <i class="bi bi-arrow-left-right me-2" style="color:var(--coral);" aria-hidden="true"></i>
-            Flujo Completo de Inventario: Orden de Compra → Bodega → Kardex → Venta
+            <i class="bi bi-clipboard2-check-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>
+            Orden de Compra
           </h2>
-          <small class="text-muted">Crea una Orden de Compra a proveedor, recíbela en Bodega <code>BOD1</code> (crea <code>LOTE_ENTRADA</code>, suma stock y registra <code>KARDEX ING</code>) y verifica la salida FIFO al vender (<code>KARDEX VTA</code>).</small>
+          <small class="text-muted">Emisión de órdenes de compra a proveedores y recepción de mercadería en bodega.</small>
         </div>
         <div class="card-body">
           <form id="purchaseOrderForm" class="row g-2 align-items-end mb-4 p-3 bg-light rounded border">
@@ -159,8 +160,7 @@
             </div>
           </form>
 
-          <h3 class="h6 fw-bold text-navy mb-2">1) Órdenes de Compra (Paso 1 → Paso 2: Recibir en Bodega)</h3>
-          <div class="table-responsive mb-4">
+          <div class="table-responsive">
             <table class="table table-sm table-hover align-middle mb-0">
               <thead class="table-light">
                 <tr>
@@ -175,42 +175,59 @@
               <tbody id="purchaseOrdersBody"></tbody>
             </table>
           </div>
-
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h3 class="h6 fw-bold text-navy mb-0">2) Trazabilidad Kardex en Tiempo Real (<code>ING</code> Compras / <code>VTA</code> Ventas)</h3>
-            <div class="d-flex align-items-center gap-2">
-              <label for="kardexProductFilter" class="small fw-bold mb-0">Filtrar producto:</label>
-              <select class="form-select form-select-sm" id="kardexProductFilter" style="width:auto; max-width:260px;">
-                <option value="ALL">Todos los productos</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-responsive">
-            <table class="table table-sm table-striped align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th scope="col">Kardex</th>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Producto</th>
-                  <th scope="col">Movimiento</th>
-                  <th scope="col">Bodega</th>
-                  <th scope="col">Lote</th>
-                  <th scope="col">Documento Origen</th>
-                  <th scope="col" class="text-end">Cantidad</th>
-                </tr>
-              </thead>
-              <tbody id="kardexTraceBody"></tbody>
-            </table>
-          </div>
         </div>
+        <div class="card-footer bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" id="poPagination" style="display:none;"></div>
       </section>
 
-      <!-- Sección 1: CRUD Rápido de Productos -->
+      <!-- Sección 2: Kardex de Inventario (Contenedor separado) -->
+      <section class="card border-0 shadow-sm mb-5" id="kardexSection" aria-labelledby="kardexHeading">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h2 class="h5 mb-0 text-navy fw-bold" id="kardexHeading">
+              <i class="bi bi-journal-text me-2" style="color:var(--coral);" aria-hidden="true"></i>Kardex de Inventario
+            </h2>
+            <small class="text-muted">Control cronológico de ingresos por compras y egresos por ventas con trazabilidad de lote.</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <label for="kardexProductFilter" class="small fw-bold mb-0">Filtrar producto:</label>
+            <select class="form-select form-select-sm" id="kardexProductFilter" style="width:auto; max-width:260px;">
+              <option value="ALL">Todos los productos</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Kardex</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Movimiento</th>
+                <th scope="col">Bodega</th>
+                <th scope="col">Lote</th>
+                <th scope="col">Documento Origen</th>
+                <th scope="col" class="text-end">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody id="kardexTraceBody"></tbody>
+          </table>
+        </div>
+        <div class="card-footer bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" id="kardexPagination" style="display:none;"></div>
+      </section>
+
+      <!-- Sección 3: Gestión CRUD Paginada de Productos -->
       <section class="card border-0 shadow-sm mb-5" aria-labelledby="crudHeading">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-          <h2 class="h5 mb-0 text-navy fw-bold" id="crudHeading">
-            <i class="bi bi-box-seam-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>Gestión CRUD de Productos (PostgreSQL)
-          </h2>
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h2 class="h5 mb-0 text-navy fw-bold" id="crudHeading">
+              <i class="bi bi-box-seam-fill me-2" style="color:var(--coral);" aria-hidden="true"></i>Gestión de Catálogo de Productos
+            </h2>
+            <small class="text-muted">Edición rápida de inventario, precios y disponibilidad por SKU.</small>
+          </div>
+          <div style="min-width: 240px;">
+            <label for="adminProductsSearch" class="visually-hidden">Buscar producto en catálogo administrativo</label>
+            <input type="search" class="form-control form-control-sm" id="adminProductsSearch" placeholder="Buscar por SKU, nombre o categoría...">
+          </div>
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
@@ -228,13 +245,14 @@
             <tbody id="adminProductsBody"></tbody>
           </table>
         </div>
+        <div class="card-footer bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" id="adminProductsPagination" style="display:none;"></div>
       </section>
 
-      <!-- Sección 2: Visor Administrador de Todas las Tablas de Base de Datos -->
+      <!-- Sección 4: Inspector de Tablas del Sistema (con paginación) -->
       <section class="card border-0 shadow-sm" aria-labelledby="tablesHeading">
         <div class="card-header bg-white py-3">
           <h2 class="h5 mb-3 text-navy fw-bold" id="tablesHeading">
-            <i class="bi bi-database-fill-gear me-2" style="color:var(--coral);" aria-hidden="true"></i>Inspector de Tablas del Sistema (<code>ferrocasa_sis_fact_inv.sql</code>)
+            <i class="bi bi-database-fill-gear me-2" style="color:var(--coral);" aria-hidden="true"></i>Inspector de Tablas del Sistema
           </h2>
           <div class="d-flex flex-wrap gap-2" role="tablist" aria-label="Tablas de la base de datos">
             <button type="button" class="btn btn-sm btn-outline-navy admin-table-tab active" id="tab-pedidos" role="tab" aria-selected="true" aria-controls="adminDbTablePanel" data-table="pedidos">Facturas / Pedidos</button>
@@ -252,6 +270,7 @@
             <tbody id="adminDbTableBody"></tbody>
           </table>
         </div>
+        <div class="card-footer bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2" id="adminDbPagination" style="display:none;"></div>
       </section>
     </div>
   </main>
