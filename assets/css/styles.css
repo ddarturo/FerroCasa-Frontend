@@ -1172,3 +1172,9 @@ h4 {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+.location-option-btn.active {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}

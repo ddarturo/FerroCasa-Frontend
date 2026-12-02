@@ -15,8 +15,12 @@ export const ConfirmationView = {
     document.getElementById('recId').textContent = order.cliente?.cedula || '';
     document.getElementById('recEmail').textContent = order.cliente?.correo || '';
     document.getElementById('recPhone').textContent = order.cliente?.telefono || '';
-    document.getElementById('recCity').textContent = order.sucursal || 'Matriz Quito';
-    document.getElementById('recAddress').textContent = order.cliente?.direccion || '';
+    document.getElementById('recCity').textContent =
+      order.tipoEntrega === 'RETIRO_TIENDA'
+        ? `${order.sucursal || 'Matriz Quito Norte'} (Retiro en Tienda)`
+        : order.sucursal || 'Matriz Quito';
+    document.getElementById('recAddress').textContent =
+      order.cliente?.direccion || order.sucursalDireccion || '';
     document.getElementById('recDate').textContent = new Date(order.fecha).toLocaleString('es-EC');
     document.getElementById('recPayment').textContent = order.metodoPago || 'TARJETA';
 

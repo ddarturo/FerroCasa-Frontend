@@ -116,14 +116,20 @@ export const CartModel = {
     localStorage.removeItem(COUPON_KEY);
   },
 
-  getTotals() {
+  getTotals(deliveryType = 'DOMICILIO') {
     const items = this.getItems();
     const subtotal = items.reduce((sum, item) => sum + item.precio * item.quantity, 0);
     const coupon = this.getAppliedCoupon();
     const discount = coupon && coupon.valid ? subtotal * coupon.percentage : 0;
     const taxable = Math.max(0, subtotal - discount);
     const iva = taxable * 0.15;
-    const shipping = taxable >= 50 || taxable === 0 || coupon?.code === 'ENVIOGRATIS' ? 0 : 5.0;
+    const shipping =
+      deliveryType === 'RETIRO_TIENDA' ||
+      taxable >= 50 ||
+      taxable === 0 ||
+      coupon?.code === 'ENVIOGRATIS'
+        ? 0
+        : 5.0;
     const total = taxable + iva + shipping;
 
     return {

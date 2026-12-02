@@ -60,9 +60,28 @@ export const LayoutView = {
     });
   },
 
-  updateLocationLabel(city) {
+  updateLocationLabel(city, storeName = '') {
     const locLabel = document.getElementById('locationLabel');
     if (locLabel) locLabel.textContent = city;
+
+    const locBtn = document.getElementById('currentLocationBtn');
+    if (!locBtn) return;
+
+    let storeSpan = document.getElementById('locationStoreName');
+    if (storeName) {
+      if (!storeSpan) {
+        storeSpan = document.createElement('span');
+        storeSpan.id = 'locationStoreName';
+        storeSpan.className = 'ms-1 opacity-75 d-none d-md-inline';
+        locBtn.appendChild(storeSpan);
+      }
+      storeSpan.textContent = `· ${storeName}`;
+      locBtn.setAttribute('aria-label', `Cambiar ubicación o tienda (${city} - ${storeName})`);
+      locBtn.title = `Tienda seleccionada: ${storeName} (${city})`;
+    } else {
+      if (storeSpan) storeSpan.remove();
+      locBtn.setAttribute('aria-label', `Cambiar ubicación de entrega (${city})`);
+    }
   },
 
   renderAuthNavbar(user, onLogout) {

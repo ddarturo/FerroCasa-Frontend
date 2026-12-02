@@ -140,7 +140,7 @@
                 </div>
 
                 <div class="col-md-6 form-group">
-                  <label for="shippingCity" class="form-label">Ciudad de Destino <span class="required-mark" aria-hidden="true">*</span></label>
+                  <label for="shippingCity" id="shippingCityLabel" class="form-label">Ciudad de Destino <span class="required-mark" aria-hidden="true">*</span></label>
                   <select class="form-select" id="shippingCity" required aria-required="true">
                     <option value="Quito" selected>Quito (Pichincha)</option>
                     <option value="Guayaquil">Guayaquil (Guayas)</option>
@@ -150,14 +150,23 @@
                   </select>
                 </div>
 
+                <div class="col-12 form-group" id="pickupStoreGroup" style="display:none;">
+                  <label for="pickupStore" class="form-label">Tienda / Sucursal para Retiro <span class="required-mark" aria-hidden="true">*</span></label>
+                  <select class="form-select" id="pickupStore" aria-describedby="pickupStoreInfo"></select>
+                  <div id="pickupStoreInfo" class="alert alert-success py-2 px-3 mt-2 mb-0 small d-flex align-items-start gap-2" role="status">
+                    <i class="bi bi-shop-window fs-5" aria-hidden="true"></i>
+                    <div id="pickupStoreDetails"></div>
+                  </div>
+                </div>
+
                 <div class="col-md-6 form-group">
-                  <label for="shippingAddress" class="form-label">Calle Principal y Número <span class="required-mark" aria-hidden="true">*</span></label>
+                  <label for="shippingAddress" id="shippingAddressLabel" class="form-label">Calle Principal y Número <span class="required-mark" aria-hidden="true">*</span></label>
                   <input type="text" class="form-control" id="shippingAddress" required aria-required="true" aria-describedby="shippingAddressError" placeholder="Av. Amazonas N24-196">
                   <div id="shippingAddressError" class="form-error"><i class="bi bi-exclamation-circle-fill me-1"></i> Ingresa tu dirección de entrega.</div>
                 </div>
 
                 <div class="col-12 form-group">
-                  <label for="shippingNotes" class="form-label">Referencia u Horario de Recepción en Obra</label>
+                  <label for="shippingNotes" id="shippingNotesLabel" class="form-label">Referencia u Horario de Recepción en Obra</label>
                   <input type="text" class="form-control" id="shippingNotes" placeholder="Frente al parque, casa blanca de dos pisos, portón negro">
                 </div>
               </div>

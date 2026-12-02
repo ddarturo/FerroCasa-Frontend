@@ -1,6 +1,7 @@
 import { CartModel } from '../models/CartModel.js';
 import { AuthModel } from '../models/AuthModel.js';
 import { OrderModel } from '../models/OrderModel.js';
+import { StoreModel } from '../models/StoreModel.js';
 import { CheckoutView } from '../views/CheckoutView.js';
 import { LayoutView } from '../views/LayoutView.js';
 
@@ -22,9 +23,87 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  const totals = CartModel.getTotals();
-  CheckoutView.renderSummary(items, totals);
-  CheckoutView.prefillUser(AuthModel.getUser());
+  const user = AuthModel.getUser();
+  let stores = StoreModel.getDefaultStores();
+  let selectedStore = StoreModel.getSelectedStore(stores);
+  const deliverySelect = document.getElementById('deliveryType');
+  const pickupSelect = document.getElementById('pickupStore');
+  const addrInput = document.getElementById('shippingAddress');
+  const notesInput = document.getElementById('shippingNotes');
+
+  const getDeliveryType = () => deliverySelect?.value || 'DOMICILIO';
+
+  const refreshSummary = () => {
+    const totals = CartModel.getTotals(getDeliveryType());
+    CheckoutView.renderSummary(items, totals);
+  };
+
+  refreshSummary();
+  CheckoutView.prefillUser(user);
+  CheckoutView.setCitySelection(selectedStore?.ciudad || StoreModel.getSelectedCity());
+  CheckoutView.populatePickupStores(stores, selectedStore?.codigo);
+
+  const savedDelivery = {
+    direccion: addrInput?.value || user?.direccion || '',
+    notas: notesInput?.value || '',
+  };
+
+  addrInput?.addEventListener('input', () => {
+    if (getDeliveryType() === 'DOMICILIO') {
+      savedDelivery.direccion = addrInput.value;
+    }
+  });
+  notesInput?.addEventListener('input', () => {
+    if (getDeliveryType() === 'DOMICILIO') {
+      savedDelivery.notas = notesInput.value;
+    } else {
+      delete notesInput.dataset.autoPickup;
+    }
+  });
+
+  const syncDeliveryMode = () => {
+    const mode = getDeliveryType();
+    if (mode === 'RETIRO_TIENDA') {
+      selectedStore = StoreModel.getSelectedStore(stores);
+    }
+    CheckoutView.applyDeliveryMode({
+      deliveryType: mode,
+      store: selectedStore,
+      savedDelivery,
+    });
+    refreshSummary();
+  };
+
+  deliverySelect?.addEventListener('change', () => {
+    if (getDeliveryType() === 'RETIRO_TIENDA' && addrInput && !addrInput.readOnly) {
+      savedDelivery.direccion = addrInput.value;
+    }
+    syncDeliveryMode();
+  });
+
+  pickupSelect?.addEventListener('change', () => {
+    selectedStore = StoreModel.setSelectedStore({ codigo: pickupSelect.value }, stores);
+    CheckoutView.applyDeliveryMode({
+      deliveryType: getDeliveryType(),
+      store: selectedStore,
+      savedDelivery,
+    });
+    refreshSummary();
+  });
+
+  // Aplicar inicialmente si RETIRO_TIENDA ya estuviera activo
+  syncDeliveryMode();
+
+  StoreModel.fetchStores().then((liveStores) => {
+    if (Array.isArray(liveStores) && liveStores.length > 0) {
+      stores = liveStores;
+      selectedStore = StoreModel.getSelectedStore(stores);
+      CheckoutView.populatePickupStores(stores, selectedStore?.codigo);
+      if (getDeliveryType() === 'RETIRO_TIENDA') {
+        syncDeliveryMode();
+      }
+    }
+  });
 
   const payRadios = document.querySelectorAll('input[name="paymentMethod"]');
   const cardBlock = document.getElementById('cardDetailsBlock');
@@ -98,8 +177,14 @@ document.addEventListener('DOMContentLoaded', () => {
     CheckoutView.setSubmitting(true);
 
     try {
-      const deliveryType = document.getElementById('deliveryType')?.value || 'DOMICILIO';
+      const deliveryType = getDeliveryType();
       const shippingNotesVal = document.getElementById('shippingNotes')?.value.trim() || undefined;
+      const shippingCityVal = document.getElementById('shippingCity')?.value || 'Quito, Pichincha';
+      const chosenStore =
+        deliveryType === 'RETIRO_TIENDA'
+          ? StoreModel.findStoreByCode(pickupSelect?.value, stores) || selectedStore
+          : StoreModel.findStoreByCity(shippingCityVal, stores);
+
       const orderPayload = {
         items: items.map((i) => ({
           productoId: i.id,
@@ -108,7 +193,8 @@ document.addEventListener('DOMContentLoaded', () => {
         tipoEntrega: deliveryType,
         metodoPago: paymentMethodMap[rawPay] || 'TARJETA',
         cupon: coupon?.code || null,
-        ciudad: document.getElementById('shippingCity')?.value || 'Quito, Pichincha',
+        ciudad: shippingCityVal,
+        sucursalCodigo: chosenStore?.codigo || undefined,
         direccion: document.getElementById('shippingAddress')?.value.trim(),
         notas: shippingNotesVal,
       };

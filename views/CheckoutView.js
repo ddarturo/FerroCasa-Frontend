@@ -49,6 +49,115 @@ export const CheckoutView = {
     if (addrField && !addrField.value && user.direccion) addrField.value = user.direccion;
   },
 
+  populatePickupStores(stores, selectedCode) {
+    const select = document.getElementById('pickupStore');
+    if (!select || !Array.isArray(stores)) return;
+    select.innerHTML = stores
+      .map(
+        (s) =>
+          `<option value="${escapeHtml(s.codigo)}">${escapeHtml(s.descripcion)} (${escapeHtml(s.ciudad)})</option>`
+      )
+      .join('');
+    if (selectedCode && stores.some((s) => s.codigo === selectedCode)) {
+      select.value = selectedCode;
+    }
+  },
+
+  setCitySelection(cityStr) {
+    const citySelect = document.getElementById('shippingCity');
+    if (!citySelect || !cityStr) return;
+    const prefix = String(cityStr).split(',')[0].trim().toLowerCase();
+    const match = Array.from(citySelect.options).find(
+      (opt) =>
+        opt.value.toLowerCase() === prefix ||
+        opt.value.toLowerCase().includes(prefix) ||
+        prefix.includes(opt.value.toLowerCase())
+    );
+    if (match) {
+      citySelect.value = match.value;
+    } else {
+      const opt = document.createElement('option');
+      opt.value = String(cityStr).split(',')[0].trim() || cityStr;
+      opt.textContent = cityStr;
+      citySelect.appendChild(opt);
+      citySelect.value = opt.value;
+    }
+  },
+
+  applyDeliveryMode({ deliveryType, store, savedDelivery }) {
+    const storeGroup = document.getElementById('pickupStoreGroup');
+    const storeSelect = document.getElementById('pickupStore');
+    const storeDetails = document.getElementById('pickupStoreDetails');
+    const cityLabel = document.getElementById('shippingCityLabel');
+    const addrLabel = document.getElementById('shippingAddressLabel');
+    const notesLabel = document.getElementById('shippingNotesLabel');
+    const addrField = document.getElementById('shippingAddress');
+    const addrErr = document.getElementById('shippingAddressError');
+    const notesField = document.getElementById('shippingNotes');
+
+    if (deliveryType === 'RETIRO_TIENDA' && store) {
+      if (storeGroup) storeGroup.style.display = 'block';
+      if (storeSelect && store.codigo) storeSelect.value = store.codigo;
+      if (storeDetails) {
+        storeDetails.innerHTML = `
+          <div class="fw-bold text-dark">
+            ${escapeHtml(store.descripcion)}
+            <span class="badge bg-success ms-1">Tienda seleccionada</span>
+          </div>
+          <div><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>${escapeHtml(store.direccion)} · ${escapeHtml(store.ciudad)}</div>
+          <div class="text-muted"><i class="bi bi-clock me-1" aria-hidden="true"></i>${escapeHtml(store.horario || 'Lun-Sáb 08:30 - 18:30')} · Tel: ${escapeHtml(store.telefono || '(02) 299-8800')}</div>
+        `;
+      }
+
+      if (cityLabel) {
+        cityLabel.innerHTML = 'Ciudad de la Tienda <span class="required-mark" aria-hidden="true">*</span>';
+      }
+      if (addrLabel) {
+        addrLabel.innerHTML = 'Dirección de la Tienda Seleccionada <span class="required-mark" aria-hidden="true">*</span>';
+      }
+      if (notesLabel) {
+        notesLabel.textContent = 'Indicaciones para Retiro en Tienda';
+      }
+
+      this.setCitySelection(store.ciudad);
+
+      if (addrField) {
+        addrField.value = `${store.descripcion} - ${store.direccion}`;
+        addrField.readOnly = true;
+        addrField.classList.add('bg-light');
+        addrField.classList.remove('is-invalid');
+        addrField.setAttribute('aria-invalid', 'false');
+      }
+      if (addrErr) addrErr.style.display = 'none';
+
+      if (notesField && (!notesField.value.trim() || notesField.dataset.autoPickup === '1')) {
+        notesField.value = `Retiro en tienda: ${store.descripcion} (${store.horario || 'Horario comercial'})`;
+        notesField.dataset.autoPickup = '1';
+      }
+    } else {
+      if (storeGroup) storeGroup.style.display = 'none';
+      if (cityLabel) {
+        cityLabel.innerHTML = 'Ciudad de Destino <span class="required-mark" aria-hidden="true">*</span>';
+      }
+      if (addrLabel) {
+        addrLabel.innerHTML = 'Calle Principal y Número <span class="required-mark" aria-hidden="true">*</span>';
+      }
+      if (notesLabel) {
+        notesLabel.textContent = 'Referencia u Horario de Recepción en Obra';
+      }
+
+      if (addrField) {
+        addrField.readOnly = false;
+        addrField.classList.remove('bg-light');
+        addrField.value = savedDelivery?.direccion ?? '';
+      }
+      if (notesField && notesField.dataset.autoPickup === '1') {
+        notesField.value = savedDelivery?.notas ?? '';
+        delete notesField.dataset.autoPickup;
+      }
+    }
+  },
+
   showAuthRequiredBanner() {
     const main = document.getElementById('main-content');
     if (!main) return;

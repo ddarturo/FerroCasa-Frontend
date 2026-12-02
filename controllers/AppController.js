@@ -1,6 +1,7 @@
 import { AuthModel } from '../models/AuthModel.js';
 import { CartModel } from '../models/CartModel.js';
-import { LayoutView, getBasePath } from '../views/LayoutView.js';
+import { StoreModel } from '../models/StoreModel.js';
+import { LayoutView, getBasePath, escapeHtml } from '../views/LayoutView.js';
 
 /**
  * AppController - Controlador global compartido entre todas las páginas
@@ -86,29 +87,109 @@ export const AppController = {
   setupLocationSelector() {
     const locModal = document.getElementById('locationModal');
     const locTrigger = document.getElementById('currentLocationBtn');
-    const savedCity = localStorage.getItem('ferrocasa_city') || 'Quito, Pichincha';
-    LayoutView.updateLocationLabel(savedCity);
 
-    if (!locModal) return;
+    const syncUiWithStore = (store) => {
+      const city = store?.ciudad || StoreModel.getSelectedCity();
+      LayoutView.updateLocationLabel(city, store?.descripcion || '');
 
-    locModal.addEventListener('hidden.bs.modal', () => {
-      if (locTrigger && typeof locTrigger.focus === 'function') {
-        locTrigger.focus();
+      document.querySelectorAll('[data-select-store]').forEach((btn) => {
+        const code = btn.getAttribute('data-select-store');
+        const isActive = store && String(store.codigo) === String(code);
+        btn.classList.toggle('btn-success', Boolean(isActive));
+        btn.classList.toggle('btn-coral', !isActive);
+        btn.innerHTML = isActive
+          ? '<i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> Tienda Seleccionada'
+          : '<i class="bi bi-shop me-1" aria-hidden="true"></i> Seleccionar para Retiro';
+      });
+
+      if (locModal) {
+        locModal.querySelectorAll('.location-option-btn').forEach((btn) => {
+          const btnStore = btn.getAttribute('data-store');
+          const btnCity = btn.getAttribute('data-city');
+          const isMatch = btnStore
+            ? btnStore === store?.codigo
+            : btnCity === city;
+          btn.classList.toggle('active', Boolean(isMatch));
+        });
       }
-    });
+    };
 
-    locModal.querySelectorAll('.location-option-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const selected = btn.getAttribute('data-city');
-        localStorage.setItem('ferrocasa_city', selected);
-        LayoutView.updateLocationLabel(selected);
+    let stores = StoreModel.getDefaultStores();
+    syncUiWithStore(StoreModel.getSelectedStore(stores));
+
+    const bindStoreButtons = () => {
+      document.querySelectorAll('[data-select-store]').forEach((btn) => {
+        if (btn.dataset.storeBound === '1') return;
+        btn.dataset.storeBound = '1';
+        btn.addEventListener('click', () => {
+          const codigo = btn.getAttribute('data-select-store');
+          const chosen = StoreModel.setSelectedStore({ codigo }, stores);
+          syncUiWithStore(chosen);
+          LayoutView.showToast(`Tienda seleccionada: ${chosen.descripcion} (${chosen.ciudad})`);
+        });
+      });
+    };
+    bindStoreButtons();
+
+    const renderLocationOptions = () => {
+      if (!locModal) return;
+      const listGroup = locModal.querySelector('.list-group');
+      if (!listGroup) return;
+      const activeStore = StoreModel.getSelectedStore(stores);
+      listGroup.innerHTML = stores
+        .map((s) => {
+          const isActive = activeStore?.codigo === s.codigo;
+          return `
+            <button type="button" class="list-group-item list-group-item-action py-3 location-option-btn ${isActive ? 'active' : ''}" data-city="${escapeHtml(s.ciudad)}" data-store="${escapeHtml(s.codigo)}">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <strong>${escapeHtml(s.descripcion)}</strong> · ${escapeHtml(s.ciudad)}
+                  <div class="small ${isActive ? 'text-light' : 'text-muted'}">${escapeHtml(s.direccion)} · ${escapeHtml(s.horario || 'Retiro disponible')}</div>
+                </div>
+                <span class="badge ${isActive ? 'bg-light text-dark' : 'bg-success-subtle text-success'}">${isActive ? 'Activa' : `${s.tiempoEntregaHoras || 24}h`}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    };
+
+    if (locModal) {
+      renderLocationOptions();
+
+      locModal.addEventListener('hidden.bs.modal', () => {
+        if (locTrigger && typeof locTrigger.focus === 'function') {
+          locTrigger.focus();
+        }
+      });
+
+      locModal.addEventListener('click', (e) => {
+        const btn = e.target.closest('.location-option-btn');
+        if (!btn) return;
+        const selectedCity = btn.getAttribute('data-city');
+        const selectedCode = btn.getAttribute('data-store');
+        const chosen = StoreModel.setSelectedStore(
+          { codigo: selectedCode, city: selectedCity },
+          stores
+        );
+        syncUiWithStore(chosen);
         if (document.activeElement === btn) btn.blur();
         if (window.bootstrap) {
           const instance = window.bootstrap.Modal.getInstance(locModal);
           if (instance) instance.hide();
         }
-        LayoutView.showToast(`Ubicación actualizada a: ${selected}`);
+        LayoutView.showToast(`Ubicación y tienda actualizadas: ${chosen.descripcion} (${chosen.ciudad})`);
       });
+    }
+
+    StoreModel.fetchStores().then((liveStores) => {
+      if (Array.isArray(liveStores) && liveStores.length > 0) {
+        stores = liveStores;
+        if (locModal && !locModal.classList.contains('show')) {
+          renderLocationOptions();
+        }
+        syncUiWithStore(StoreModel.getSelectedStore(stores));
+      }
     });
   },
 
