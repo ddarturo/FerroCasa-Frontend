@@ -20,16 +20,32 @@ document.addEventListener('DOMContentLoaded', () => {
       onDecrease: (id) => {
         const current = CartModel.getItems().find((i) => String(i.id) === String(id));
         if (current) {
-          CartModel.updateQuantity(id, current.quantity - 1);
+          const minQty = Number(current.ventaMinima || (current.permiteFraccion ? 0.25 : 1));
+          const step = current.permiteFraccion ? (minQty < 1 ? minQty : 0.25) : 1;
+          const next = Number((Number(current.quantity) - step).toFixed(4));
+          if (next < minQty) {
+            LayoutView.showToast(`La compra mínima es ${minQty} ${current.unmCodigo || 'UND'}.`, 'warning');
+          } else {
+            CartModel.updateQuantity(id, next);
+          }
           refresh();
         }
       },
       onIncrease: (id) => {
         const current = CartModel.getItems().find((i) => String(i.id) === String(id));
         if (current) {
-          CartModel.updateQuantity(id, current.quantity + 1);
+          const minQty = Number(current.ventaMinima || (current.permiteFraccion ? 0.25 : 1));
+          const step = current.permiteFraccion ? (minQty < 1 ? minQty : 0.25) : 1;
+          CartModel.updateQuantity(id, Number((Number(current.quantity) + step).toFixed(4)));
           refresh();
         }
+      },
+      onSetQuantity: (id, rawVal) => {
+        const res = CartModel.updateQuantity(id, rawVal);
+        if (res?.belowMin) {
+          LayoutView.showToast(`La compra mínima para este producto es ${res.minQty}.`, 'warning');
+        }
+        refresh();
       },
       onRemove: (id) => {
         const removed = CartModel.removeItem(id);

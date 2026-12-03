@@ -75,12 +75,12 @@ export const AppController = {
     });
   },
 
-  handleAddToCart(product, quantity = 1) {
+  handleAddToCart(product, quantity = null) {
     const res = CartModel.addItem(product, quantity);
     if (res.capped) {
-      LayoutView.showToast(`Llegaste al límite de stock (${res.maxStock}) de ${res.nombre}`, 'warning');
+      LayoutView.showToast(`Llegaste al límite de stock (${res.maxStock} ${res.unmCodigo || ''}) de ${res.nombre}`, 'warning');
     } else {
-      LayoutView.showToast(`"${res.nombre}" agregado a tu carrito.`);
+      LayoutView.showToast(`"${res.nombre}" agregado a tu carrito (${res.quantity} ${res.unmCodigo || 'und'}).`);
     }
   },
 

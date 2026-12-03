@@ -14,7 +14,7 @@ export const CheckoutView = {
             <img src="${escapeHtml(item.imagen)}" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:4px;">
             <div class="flex-grow-1 small">
               <strong class="d-block text-navy text-truncate" style="max-width:200px;">${escapeHtml(item.nombre)}</strong>
-              <span class="text-muted">${item.quantity} x $${Number(item.precio).toFixed(2)}</span>
+              <span class="text-muted">${item.quantity} ${escapeHtml(item.unmCodigo || 'und')} x $${Number(item.precio).toFixed(2)}</span>
             </div>
             <strong class="text-navy small">$${(item.quantity * item.precio).toFixed(2)}</strong>
           </div>

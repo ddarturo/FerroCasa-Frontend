@@ -228,6 +228,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('adminModalTitle').textContent = 'Nuevo Producto';
     productForm.reset();
     document.getElementById('prodCodigo').disabled = false;
+    document.getElementById('prodUnidad').value = 'UND';
+    document.getElementById('prodPermiteFraccion').value = 'N';
+    document.getElementById('prodVentaMinima').value = '1';
     document.getElementById('prodImagen').value =
       'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=700&q=80';
     window.bootstrap?.Modal.getOrCreateInstance(productModalEl).show();
@@ -245,6 +248,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('prodCategoria').value = prod.catCodigo || 'HERR';
     document.getElementById('prodPrecio').value = prod.precio;
     document.getElementById('prodStock').value = prod.stock;
+    const unmSelect = document.getElementById('prodUnidad');
+    const targetUnm = prod.unmCodigo || 'UND';
+    if (unmSelect && !Array.from(unmSelect.options).some((o) => o.value === targetUnm)) {
+      const opt = document.createElement('option');
+      opt.value = targetUnm;
+      opt.textContent = targetUnm;
+      unmSelect.appendChild(opt);
+    }
+    if (unmSelect) unmSelect.value = targetUnm;
+    document.getElementById('prodPermiteFraccion').value =
+      prod.permiteFraccion || prod.esGranel ? 'S' : 'N';
+    document.getElementById('prodVentaMinima').value = prod.ventaMinima || 1;
     document.getElementById('prodImagen').value = prod.imagen || '';
     document.getElementById('prodDescripcion').value = prod.descripcion || '';
     window.bootstrap?.Modal.getOrCreateInstance(productModalEl).show();
@@ -276,12 +291,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   productForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const fracVal = document.getElementById('prodPermiteFraccion')?.value || 'N';
     const payload = {
       codigo: document.getElementById('prodCodigo').value.trim() || undefined,
       nombre: document.getElementById('prodNombre').value.trim(),
       categoria: document.getElementById('prodCategoria').value,
       precio: parseFloat(document.getElementById('prodPrecio').value),
-      stock: parseInt(document.getElementById('prodStock').value, 10),
+      stock: parseFloat(document.getElementById('prodStock').value),
+      unmCodigo: document.getElementById('prodUnidad')?.value || 'UND',
+      esGranel: fracVal,
+      permiteFraccion: fracVal,
+      ventaMinima: parseFloat(document.getElementById('prodVentaMinima')?.value) || 1,
       imagen: document.getElementById('prodImagen').value.trim(),
       descripcion: document.getElementById('prodDescripcion').value.trim(),
     };

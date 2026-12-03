@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         grid,
         products,
         { colClass: 'col-12 col-md-6 col-xl-4', showSpecsBtn: true },
-        (product) => AppController.handleAddToCart(product, 1)
+        (product) => AppController.handleAddToCart(product)
       );
 
       PaginationView.render(paginationControls, pagination, changePage);

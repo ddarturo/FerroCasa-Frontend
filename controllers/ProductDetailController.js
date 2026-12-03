@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         relatedGrid,
         related,
         { colClass: 'col-12 col-md-4', showSpecsBtn: false },
-        (prod) => AppController.handleAddToCart(prod, 1)
+        (prod) => AppController.handleAddToCart(prod)
       );
     }
   } catch (err) {

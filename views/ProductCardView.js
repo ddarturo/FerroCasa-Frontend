@@ -9,7 +9,10 @@ export const ProductCardView = {
       ? `<span class="badge-tag ${escapeHtml(p.badge)}">${escapeHtml(p.badge)}</span>`
       : '';
     const stockClass = p.stock > 0 ? 'stock-in' : 'text-danger';
-    const stockText = p.stock > 0 ? `Stock: ${p.stock} disp.` : 'Agotado';
+    const unitLabel = p.unmCodigo || p.unidad || 'und';
+    const allowsFraction = Boolean(p.permiteFraccion || p.esGranel);
+    const minQty = Number(p.ventaMinima || (allowsFraction ? 0.25 : 1));
+    const stockText = p.stock > 0 ? `Stock: ${p.stock} ${escapeHtml(unitLabel)}` : 'Agotado';
 
     return `
       <div class="${colClass}">
@@ -29,11 +32,12 @@ export const ProductCardView = {
               <span class="text-muted small">(${escapeHtml(p.codigo)})</span>
             </div>
             <div class="stock-indicator ${stockClass}">
-              <i class="bi ${p.stock > 0 ? 'bi-check-circle-fill' : 'bi-x-circle-fill'}" aria-hidden="true"></i> ${stockText}
+              <i class="bi ${p.stock > 0 ? 'bi-check-circle-fill' : 'bi-x-circle-fill'}" aria-hidden="true"></i> ${stockText}${allowsFraction ? ` · <span class="text-navy">Mín: ${minQty} ${escapeHtml(unitLabel)}</span>` : ''}
             </div>
             <div class="product-pricing">
               <div>
                 <span class="current-price">$${Number(p.precio).toFixed(2)}</span>
+                <small class="text-muted">/${escapeHtml(unitLabel)}</small>
                 ${p.precioAnterior ? `<span class="original-price ms-1">$${Number(p.precioAnterior).toFixed(2)}</span>` : ''}
               </div>
             </div>

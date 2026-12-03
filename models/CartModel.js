@@ -2,6 +2,13 @@ const STORAGE_KEY = 'ferrocasa_cart_reto2';
 const COUPON_KEY = 'ferrocasa_coupon_reto2';
 const ORDER_KEY = 'ferrocasa_last_order_reto2';
 
+function parseNormalizedQty(rawQty, permiteFraccion, minQty, maxStock) {
+  const num = permiteFraccion ? parseFloat(rawQty) : parseInt(rawQty, 10);
+  if (Number.isNaN(num) || num <= 0) return minQty;
+  const clamped = Math.min(Math.max(num, minQty), maxStock);
+  return permiteFraccion ? Number(clamped.toFixed(4)) : Math.floor(clamped);
+}
+
 /**
  * CartModel - Persistencia localStorage del carrito, cupones y cálculo de totales
  */
@@ -20,54 +27,86 @@ export const CartModel = {
     window.dispatchEvent(new CustomEvent('cartUpdated', { detail: { items } }));
   },
 
-  addItem(product, quantity = 1) {
-    const qty = Math.max(1, parseInt(quantity, 10) || 1);
+  addItem(product, quantity = null) {
+    const permiteFraccion = Boolean(product.permiteFraccion || product.esGranel);
+    const minQty = Number(product.ventaMinima || (permiteFraccion ? 0.25 : 1));
+    const maxStock = Number(product.stock || 0);
+    const requested = quantity === null || quantity === undefined ? minQty : quantity;
+    const qty = parseNormalizedQty(requested, permiteFraccion, minQty, maxStock || requested);
+
     const items = this.getItems();
     const productId = String(product.id || product.codigo);
     const existingIdx = items.findIndex((i) => String(i.id) === productId);
 
     let capped = false;
     if (existingIdx > -1) {
-      let nextQty = items[existingIdx].quantity + qty;
-      if (nextQty > product.stock) {
-        nextQty = product.stock;
+      let nextQty = Number((Number(items[existingIdx].quantity) + qty).toFixed(4));
+      if (nextQty > maxStock) {
+        nextQty = maxStock;
         capped = true;
       }
-      items[existingIdx].quantity = nextQty;
-      items[existingIdx].stock = product.stock;
+      items[existingIdx].quantity = permiteFraccion ? Number(nextQty.toFixed(4)) : Math.floor(nextQty);
+      items[existingIdx].stock = maxStock;
       items[existingIdx].precio = Number(product.precio);
+      items[existingIdx].permiteFraccion = permiteFraccion;
+      items[existingIdx].ventaMinima = minQty;
+      items[existingIdx].unmCodigo = product.unmCodigo || product.unidad || items[existingIdx].unmCodigo || 'UND';
+      items[existingIdx].presentacionCodigo = product.presentacionCodigo || items[existingIdx].presentacionCodigo || null;
     } else {
-      const initialQty = Math.min(qty, product.stock);
-      if (qty > product.stock) capped = true;
+      const initialQty = Math.min(qty, maxStock);
+      if (qty > maxStock) capped = true;
       items.push({
         id: productId,
         nombre: product.nombre,
         precio: Number(product.precio),
         imagen: product.imagen,
         categoria: product.categoria || 'Ferretería',
-        stock: product.stock,
-        quantity: initialQty,
+        stock: maxStock,
+        permiteFraccion,
+        ventaMinima: minQty,
+        unmCodigo: product.unmCodigo || product.unidad || 'UND',
+        presentacionCodigo: product.presentacionCodigo || null,
+        quantity: permiteFraccion ? Number(initialQty.toFixed(4)) : Math.floor(initialQty),
       });
     }
 
     this.saveItems(items);
-    return { added: true, capped, maxStock: product.stock, nombre: product.nombre };
+    return {
+      added: true,
+      capped,
+      maxStock,
+      nombre: product.nombre,
+      quantity: items[existingIdx > -1 ? existingIdx : items.length - 1].quantity,
+      unmCodigo: product.unmCodigo || product.unidad || 'UND',
+    };
   },
 
   updateQuantity(productId, quantity) {
     const items = this.getItems();
     const idx = items.findIndex((i) => String(i.id) === String(productId));
-    if (idx === -1) return;
+    if (idx === -1) return { updated: false };
 
-    const parsed = parseInt(quantity, 10);
-    if (parsed <= 0) {
+    const item = items[idx];
+    const permiteFraccion = Boolean(item.permiteFraccion);
+    const minQty = Number(item.ventaMinima || (permiteFraccion ? 0.25 : 1));
+    const maxStock = Number(item.stock || 99);
+    const parsed = permiteFraccion ? parseFloat(quantity) : parseInt(quantity, 10);
+
+    if (Number.isNaN(parsed) || parsed <= 0) {
       this.removeItem(productId);
-      return;
+      return { removed: true };
     }
 
-    const maxStock = items[idx].stock || 99;
-    items[idx].quantity = Math.min(parsed, maxStock);
+    let belowMin = false;
+    let target = parsed;
+    if (target < minQty) {
+      target = minQty;
+      belowMin = true;
+    }
+    target = Math.min(target, maxStock);
+    items[idx].quantity = permiteFraccion ? Number(target.toFixed(4)) : Math.floor(target);
     this.saveItems(items);
+    return { updated: true, belowMin, minQty, quantity: items[idx].quantity };
   },
 
   removeItem(productId) {
@@ -85,7 +124,10 @@ export const CartModel = {
   },
 
   getTotalCount() {
-    return this.getItems().reduce((sum, item) => sum + (item.quantity || 1), 0);
+    return this.getItems().reduce(
+      (sum, item) => sum + (item.permiteFraccion ? 1 : Number(item.quantity || 1)),
+      0
+    );
   },
 
   getAppliedCoupon() {

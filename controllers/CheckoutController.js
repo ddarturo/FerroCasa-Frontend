@@ -198,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const orderPayload = {
         items: items.map((i) => ({
           productoId: i.id,
+          presentacionCodigo: i.presentacionCodigo || undefined,
           cantidad: i.quantity,
         })),
         tipoEntrega: deliveryType,

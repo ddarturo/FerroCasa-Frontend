@@ -49,6 +49,11 @@ export const ProductDetailView = {
           <tr><th scope="row" class="text-navy w-25">Unidad</th><td>${escapeHtml(product.unidad)}</td></tr>
         `;
 
+    const allowsFraction = Boolean(product.permiteFraccion || product.esGranel);
+    const minQty = Number(product.ventaMinima || (allowsFraction ? 0.25 : 1));
+    const stepQty = allowsFraction ? (minQty < 1 ? minQty : 0.25) : 1;
+    const unitLabel = product.unmCodigo || product.unidad || 'und';
+
     container.innerHTML = `
       <div class="row g-5">
         <div class="col-lg-6">
@@ -63,7 +68,7 @@ export const ProductDetailView = {
         <div class="col-lg-6">
           <span class="eyebrow">${escapeHtml(product.categoria)} · MARCA: ${escapeHtml(product.marca)}</span>
           <h1 class="h2 mb-2 text-navy">${escapeHtml(product.nombre)}</h1>
-          <p class="text-muted small mb-2">Código SKU: <strong>${escapeHtml(product.codigo)}</strong></p>
+          <p class="text-muted small mb-2">Código SKU: <strong>${escapeHtml(product.codigo)}</strong> · Unidad: <strong>${escapeHtml(unitLabel)}</strong></p>
 
           <div class="d-flex align-items-center gap-2 mb-3">
             <div class="stars text-warning fs-5" aria-hidden="true">
@@ -73,29 +78,40 @@ export const ProductDetailView = {
             <span class="text-muted">(Producto verificado)</span>
           </div>
 
-          <div class="p-3 bg-light rounded-3 mb-4 d-flex align-items-baseline gap-3">
-            <span class="display-6 fw-bold text-navy" style="font-family:var(--font-display);">$${Number(product.precio).toFixed(2)}</span>
+          <div class="p-3 bg-light rounded-3 mb-4 d-flex flex-wrap align-items-baseline gap-3">
+            <span class="display-6 fw-bold text-navy" style="font-family:var(--font-display);">$${Number(product.precio).toFixed(2)} <small class="fs-6 text-muted fw-normal">/ ${escapeHtml(unitLabel)}</small></span>
             ${product.precioAnterior ? `<span class="fs-5 text-muted text-decoration-line-through">$${Number(product.precioAnterior).toFixed(2)}</span>` : ''}
             <span class="badge bg-success-subtle text-success border border-success-subtle">IVA 15% desglosado en checkout</span>
           </div>
 
           <p class="lead mb-4" style="font-size:1.05rem;">${escapeHtml(product.descripcion)}</p>
 
-          <div class="mb-4">
+          <div class="mb-3">
             <div class="d-flex align-items-center gap-2 ${product.stock > 0 ? 'text-success' : 'text-danger'} fw-bold">
               <i class="bi bi-box-seam-fill fs-5" aria-hidden="true"></i>
-              <span>${product.stock > 0 ? `En stock: ${product.stock} unidades listas para despacho` : 'Temporalmente agotado'}</span>
+              <span>${product.stock > 0 ? `En stock: ${product.stock} ${escapeHtml(unitLabel)} disponibles` : 'Temporalmente agotado'}</span>
             </div>
+            ${
+              allowsFraction
+                ? `<div class="alert alert-info py-2 px-3 mt-2 mb-0 small" role="status">
+                    <i class="bi bi-calculator me-1" aria-hidden="true"></i>
+                    <strong>Venta fraccionada / a granel:</strong> puedes ingresar decimales (ej. <code>${minQty}</code> ${escapeHtml(unitLabel)}). Compra mínima: <strong>${minQty} ${escapeHtml(unitLabel)}</strong>.
+                  </div>`
+                : minQty > 1
+                  ? `<div class="small text-muted mt-1">Compra mínima: <strong>${minQty} ${escapeHtml(unitLabel)}</strong> (solo cantidades enteras).</div>`
+                  : ''
+            }
           </div>
 
-          <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
+          <div class="d-flex flex-wrap gap-3 align-items-end mb-4">
             <div>
-              <label for="productQuantityInput" class="form-label small fw-bold mb-1">Cantidad:</label>
+              <label for="productQuantityInput" class="form-label small fw-bold mb-1">Cantidad (${escapeHtml(unitLabel)}):</label>
               <div class="quantity-control">
-                <button type="button" class="quantity-btn" id="btnDecreaseQty" aria-label="Disminuir una unidad">-</button>
-                <input type="number" id="productQuantityInput" class="quantity-input" value="1" min="1" max="${Math.max(1, product.stock)}" aria-label="Cantidad a comprar" readonly>
-                <button type="button" class="quantity-btn" id="btnIncreaseQty" aria-label="Aumentar una unidad">+</button>
+                <button type="button" class="quantity-btn" id="btnDecreaseQty" aria-label="Disminuir cantidad">-</button>
+                <input type="number" id="productQuantityInput" class="quantity-input" value="${minQty}" min="${minQty}" max="${Math.max(minQty, product.stock)}" step="${allowsFraction ? '0.01' : '1'}" aria-label="Cantidad a comprar en ${escapeHtml(unitLabel)}" ${allowsFraction ? '' : 'readonly'}>
+                <button type="button" class="quantity-btn" id="btnIncreaseQty" aria-label="Aumentar cantidad">+</button>
               </div>
+              <div id="qtyValidationHint" class="small text-danger mt-1" style="display:none;" role="alert"></div>
             </div>
 
             <div class="flex-grow-1 d-flex flex-column gap-2" style="min-width: 220px;">
@@ -121,19 +137,61 @@ export const ProductDetailView = {
     `;
 
     const qtyInput = document.getElementById('productQuantityInput');
+    const qtyHint = document.getElementById('qtyValidationHint');
+
+    const readValidatedQty = () => {
+      const raw = allowsFraction ? parseFloat(qtyInput.value) : parseInt(qtyInput.value, 10);
+      if (Number.isNaN(raw) || raw < minQty) {
+        if (qtyHint) {
+          qtyHint.textContent = `La compra mínima es ${minQty} ${unitLabel}.`;
+          qtyHint.style.display = 'block';
+        }
+        qtyInput.value = minQty;
+        return null;
+      }
+      if (!allowsFraction && !Number.isInteger(raw)) {
+        if (qtyHint) {
+          qtyHint.textContent = 'Este producto solo admite unidades enteras.';
+          qtyHint.style.display = 'block';
+        }
+        qtyInput.value = Math.max(minQty, Math.floor(raw));
+        return null;
+      }
+      if (raw > product.stock) {
+        if (qtyHint) {
+          qtyHint.textContent = `Stock máximo disponible: ${product.stock} ${unitLabel}.`;
+          qtyHint.style.display = 'block';
+        }
+        qtyInput.value = product.stock;
+        return null;
+      }
+      if (qtyHint) qtyHint.style.display = 'none';
+      return allowsFraction ? Number(raw.toFixed(4)) : Math.floor(raw);
+    };
+
+    qtyInput?.addEventListener('change', () => {
+      readValidatedQty();
+    });
+
     document.getElementById('btnDecreaseQty')?.addEventListener('click', () => {
-      const val = parseInt(qtyInput.value, 10) || 1;
-      if (val > 1) qtyInput.value = val - 1;
+      const val = allowsFraction ? parseFloat(qtyInput.value) || minQty : parseInt(qtyInput.value, 10) || minQty;
+      const next = Math.max(minQty, val - stepQty);
+      qtyInput.value = allowsFraction ? Number(next.toFixed(4)) : Math.floor(next);
+      if (qtyHint) qtyHint.style.display = 'none';
     });
     document.getElementById('btnIncreaseQty')?.addEventListener('click', () => {
-      const val = parseInt(qtyInput.value, 10) || 1;
-      if (val < product.stock) qtyInput.value = val + 1;
+      const val = allowsFraction ? parseFloat(qtyInput.value) || minQty : parseInt(qtyInput.value, 10) || minQty;
+      const next = Math.min(product.stock, val + stepQty);
+      qtyInput.value = allowsFraction ? Number(next.toFixed(4)) : Math.floor(next);
+      if (qtyHint) qtyHint.style.display = 'none';
     });
     document.getElementById('btnAddToCart')?.addEventListener('click', () => {
-      onAddCart(product, parseInt(qtyInput.value, 10) || 1);
+      const valid = readValidatedQty();
+      if (valid !== null) onAddCart(product, valid);
     });
     document.getElementById('btnBuyNow')?.addEventListener('click', () => {
-      onBuyNow(product, parseInt(qtyInput.value, 10) || 1);
+      const valid = readValidatedQty();
+      if (valid !== null) onBuyNow(product, valid);
     });
   },
 };

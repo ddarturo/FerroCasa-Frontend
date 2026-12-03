@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       grid,
       featured,
       { colClass: 'col-12 col-sm-6 col-lg-3', showSpecsBtn: false },
-      (product) => AppController.handleAddToCart(product, 1)
+      (product) => AppController.handleAddToCart(product)
     );
   } catch (err) {
     grid.innerHTML = `
